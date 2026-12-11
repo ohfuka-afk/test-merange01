@@ -1,0 +1,3162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>めらんの秘密の薬局 - Melan's Secret Pharmacy</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Shippori+Mincho:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    .ending-narration-line {
+      font-family: 'Shippori Mincho', serif;
+      color: #ffffff;
+      text-shadow:
+        -2px -2px 0 #000,
+         2px -2px 0 #000,
+        -2px  2px 0 #000,
+         2px  2px 0 #000,
+         0px  4px 14px rgba(0, 0, 0, 0.98);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.95s ease, transform 0.95s ease;
+    }
+
+    .ending-narration-line.visible {
+      opacity: 1;
+      transform: translateY(0px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #090612;
+      color: #f8fafc;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Fixed 1280x740 Stage */
+    #game-viewport {
+      width: 1280px;
+      height: 740px;
+      position: relative;
+      overflow: hidden;
+      background-color: #161224;
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.95);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .scene-screen {
+      position: absolute;
+      inset: 0;
+      width: 1280px;
+      height: 740px;
+      overflow: hidden;
+    }
+
+    /* Ornate Fantasy Button Frame */
+    .fantasy-btn {
+      position: relative;
+      background: linear-gradient(180deg, rgba(45, 30, 75, 0.96) 0%, rgba(20, 14, 38, 0.99) 100%);
+      border: 3px solid #fbbf24;
+      box-shadow: 0 0 0 3px rgba(120, 53, 15, 0.85), 0 12px 28px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(254, 243, 199, 0.45);
+      transition: transform 0.12s ease, filter 0.12s ease;
+    }
+    .fantasy-btn:hover:not(:disabled) {
+      filter: brightness(1.12);
+      transform: translateY(-2px);
+    }
+    .fantasy-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .fantasy-btn:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.7);
+      cursor: not-allowed;
+    }
+
+    .fantasy-btn::before, .fantasy-btn::after {
+      content: '◆';
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #fde68a;
+      font-size: 16px;
+    }
+    .fantasy-btn::before { left: 16px; }
+    .fantasy-btn::after { right: 16px; }
+
+    .silhouette-dark {
+      filter: brightness(0) drop-shadow(0 0 10px rgba(0,0,0,0.9));
+    }
+
+    @keyframes floatIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.5)); }
+      50% { filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.9)); }
+    }
+
+    @keyframes popToast {
+      0% { opacity: 0; transform: translateY(10px) scale(0.92); }
+      15% { opacity: 1; transform: translateY(0) scale(1.04); }
+      85% { opacity: 1; transform: translateY(-8px) scale(1); }
+      100% { opacity: 0; transform: translateY(-18px) scale(0.95); }
+    }
+
+    @keyframes startCutIn {
+      0% { opacity: 0; transform: scale(0.6); }
+      22% { opacity: 1; transform: scale(1.08); }
+      75% { opacity: 1; transform: scale(1.0); }
+      100% { opacity: 0; transform: scale(1.25); }
+    }
+
+    @keyframes centerBannerPop {
+      0% { opacity: 0; transform: scale(1.3); }
+      20% { opacity: 1; transform: scale(0.97); }
+      35% { transform: scale(1.02); }
+      100% { opacity: 1; transform: scale(1.0); }
+    }
+
+    @keyframes lootPop {
+      0% { transform: scale(0.5); filter: brightness(1.8); }
+      55% { transform: scale(1.2); filter: brightness(1.3); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    /* Customer walking toward back-left door from shifted queue front */
+    @keyframes walkToDoorExit {
+      0% { left: 530px; bottom: 225px; transform: scale(1) translateY(0px); opacity: 1; }
+      35% { left: 455px; bottom: 285px; transform: scale(0.84) translateY(-6px); opacity: 1; }
+      70% { left: 390px; bottom: 335px; transform: scale(0.68) translateY(0px); opacity: 0.85; }
+      100% { left: 335px; bottom: 375px; transform: scale(0.52) translateY(0px); opacity: 0; }
+    }
+
+    @keyframes walkToDoorAngry {
+      0% { left: 530px; bottom: 225px; transform: scale(1) rotate(0deg); opacity: 1; }
+      30% { left: 455px; bottom: 285px; transform: scale(0.84) rotate(-8deg); opacity: 1; }
+      65% { left: 390px; bottom: 335px; transform: scale(0.68) rotate(8deg); opacity: 0.85; }
+      100% { left: 335px; bottom: 375px; transform: scale(0.52) rotate(-6deg); opacity: 0; }
+    }
+
+    .anim-float { animation: floatIdle 2.5s ease-in-out infinite; }
+    .anim-glow { animation: pulseGlow 2.4s ease-in-out infinite; }
+    .anim-toast { animation: popToast 1.15s ease-out forwards; }
+    .anim-start-cutin { animation: startCutIn 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-center-pop { animation: centerBannerPop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-loot-pop { animation: lootPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .anim-door-exit { animation: walkToDoorExit 1.1s ease-in-out forwards; }
+    .anim-door-angry { animation: walkToDoorAngry 0.95s ease-in-out forwards; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.6); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(251, 191, 36, 0.45); border-radius: 9999px; }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== 1280x740 FIXED GAME STAGE ==================== -->
+  <div id="game-viewport">
+
+    <!-- ============================================================ -->
+    <!-- SCENE 0: TITLE / COVER SCREEN (1.5x LOGO)                    -->
+    <!-- ============================================================ -->
+    <section id="scene-title" class="scene-screen flex flex-col items-center justify-between py-10 px-10">
+      <div id="title-bg-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+
+      <div class="w-full flex justify-end items-center gap-3 z-10">
+        <button onclick="openGalleryModal()" class="bg-slate-950/85 hover:bg-slate-900 border-2 border-pink-400/70 text-pink-200 text-base font-black px-5 py-2 rounded-2xl shadow-lg transition active:scale-95">
+          ギャラリー
+        </button>
+        <button id="btn-sound-title" onclick="toggleSound()" class="bg-slate-950/85 hover:bg-slate-900 border-2 border-slate-500 text-white text-base font-black px-4 py-2 rounded-2xl shadow-lg">
+          🔊
+        </button>
+      </div>
+
+      <div id="title-logo-layer" class="z-10 flex items-center justify-center my-auto w-[1140px] h-[460px]"></div>
+
+      <div class="z-10 mb-3">
+        <button onclick="startNewGameWithPrologue()" class="fantasy-btn text-amber-200 font-black text-3xl px-16 py-5 rounded-2xl tracking-widest">
+          物語をはじめる
+        </button>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SCENE 1: STORY / ADV DIALOGUE (OPAQUE BLACK BOX, 3 STANDEES) -->
+    <!-- ============================================================ -->
+    <section id="scene-story" class="hidden scene-screen bg-slate-950">
+      <div id="story-bg-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+
+      <div id="story-stand-left" class="absolute left-[110px] bottom-[205px] w-[470px] h-[470px] flex items-end justify-center pointer-events-none transition-all duration-200 z-10"></div>
+      <div id="story-stand-mid" class="absolute right-[330px] bottom-[205px] flex items-end justify-center pointer-events-none transition-all duration-200 z-15"></div>
+      <div id="story-stand-right" class="absolute right-[130px] bottom-[205px] flex items-end justify-center pointer-events-none transition-all duration-200 z-10"></div>
+
+      <!-- Non-skip Time Transition Fade Overlay (Day -> Night on Day 30) -->
+      <div id="story-time-fade" class="hidden absolute inset-0 bg-black z-40 flex items-center justify-center transition-opacity duration-700 opacity-0 pointer-events-auto">
+        <span class="text-3xl font-black text-amber-200 tracking-[0.3em]">―― 夜 ――</span>
+      </div>
+
+      <!-- Bottom Opaque Pure Black ADV Message Box -->
+      <div onclick="advanceStoryLine()" class="absolute left-8 right-8 bottom-5 z-20 bg-[#05050a] border-3 border-amber-400 rounded-3xl px-8 py-5 shadow-[0_12px_45px_rgba(0,0,0,1)] cursor-pointer h-[185px] flex flex-col justify-between">
+        <div class="flex items-center justify-between">
+          <div id="story-speaker-box" class="inline-block px-5 py-1 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xl shadow">
+            めらん
+          </div>
+          <span id="story-progress-text" class="text-sm text-slate-400 font-extrabold">1 / 15</span>
+        </div>
+
+        <p id="story-dialogue-text" class="text-[23px] font-extrabold text-white leading-snug tracking-wide my-auto whitespace-pre-line">
+          セリフ
+        </p>
+
+        <div class="flex justify-end items-center text-sm font-black text-amber-300 animate-pulse">
+          <span>▼ タップで次へ</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SCENE 1B: FULLSCREEN ENDING NARRATION (LINE-BY-LINE FADE)    -->
+    <!-- ============================================================ -->
+    <section id="scene-ending-narration" class="hidden scene-screen bg-black">
+      <div id="ending-narr-bg" class="absolute inset-0 w-full h-full opacity-0 transition-opacity duration-1000"></div>
+      <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/40 pointer-events-none"></div>
+
+      <div onclick="handleEndingNarrationClick()" class="relative z-20 w-full h-full flex flex-col items-center justify-end pb-14 px-16 cursor-pointer">
+        <div id="ending-narr-lines-box" class="flex flex-col items-center gap-3 text-center max-w-5xl min-h-[185px]"></div>
+        <div id="ending-narr-next" class="hidden mt-5 text-base font-black text-amber-200 animate-pulse">
+          ▼ タップで結果へ
+        </div>
+      </div>
+
+      <div id="ending-black-curtain" class="absolute inset-0 bg-black z-30 transition-opacity duration-1000 pointer-events-none"></div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SCENE 2: DAYTIME HUB                                         -->
+    <!-- ============================================================ -->
+    <section id="scene-day-hub" class="hidden scene-screen flex flex-col justify-between">
+      <div id="day-bg-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+
+      <div class="relative flex-1 min-h-0 flex items-end justify-between px-6">
+        <!-- Left: Melan Standee Grounded -->
+        <div class="relative z-10 w-[490px] h-[650px] -ml-4 flex items-end justify-center pointer-events-none">
+          <div id="melan-day-actor" class="w-full h-[650px] flex items-end justify-center"></div>
+        </div>
+
+        <!-- Center: Top Speech Bubble + Ornate Action Buttons + Harpy Quest -->
+        <div class="relative z-10 w-[450px] h-full flex flex-col items-center justify-start pt-5 gap-3">
+          <div id="day-bubble-text" class="w-full bg-white/95 text-slate-900 border-3 border-slate-300 rounded-3xl px-5 py-3 text-2xl font-black shadow-2xl text-center">
+            今日はどうしようかな…？
+          </div>
+
+          <div id="harpy-quest-box" class="hidden w-full bg-rose-950/95 backdrop-blur-md border-3 border-rose-400 rounded-2xl p-3.5 shadow-2xl">
+            <div class="text-xl font-black text-rose-200 mb-2 text-center">ハーピー特効薬</div>
+            <div id="harpy-req-list" class="grid grid-cols-2 gap-1.5 mb-2.5"></div>
+            <button id="btn-cure-harpy" onclick="cureHarpyNow()" disabled
+              class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:from-slate-700 disabled:to-slate-800 disabled:text-slate-400 text-slate-950 font-black text-xl shadow-lg transition">
+              特効薬を調合して治す
+            </button>
+          </div>
+
+          <div class="w-full flex flex-col gap-3.5 my-auto pb-3">
+            <button onclick="openTownMarket()" class="fantasy-btn rounded-2xl py-5 px-8 text-center">
+              <span class="text-3xl font-black text-amber-200 tracking-widest">街で買い出し</span>
+            </button>
+
+            <button onclick="openSugorokuExplore('day')" class="fantasy-btn rounded-2xl py-5 px-8 text-center">
+              <span class="text-3xl font-black text-emerald-200 tracking-widest">探索に出発</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Time Badge ("昼") + Vertical Status Box + Recipe/Gallery/Discard Buttons -->
+        <div class="relative z-10 w-[280px] self-center flex flex-col gap-2.5">
+          <div class="bg-[#111322]/92 backdrop-blur-md border-2 border-amber-400/70 rounded-3xl p-4 shadow-2xl flex flex-col gap-3">
+            <div class="border-b border-slate-700 pb-2.5">
+              <div class="flex items-center justify-between mb-1">
+                <span class="px-3.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-base tracking-widest shadow">
+                  昼
+                </span>
+                <span class="text-xs font-black text-amber-300">経過日数</span>
+              </div>
+              <div id="day-status-days" class="text-3xl font-black text-white mt-0.5">1日目 / 30日</div>
+            </div>
+            <div class="border-b border-slate-700 pb-2.5">
+              <div class="text-xs font-black text-amber-300">所持金</div>
+              <div id="day-status-gold" class="text-3xl font-black text-amber-200 mt-0.5">200G</div>
+            </div>
+            <div>
+              <div class="text-xs font-black text-emerald-300">保管棚 (Lv<span id="day-status-shelf-lv">1</span>)</div>
+              <div id="day-status-stock" class="text-3xl font-black text-white mt-0.5">9 / 30</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openRecipeModal()" class="bg-amber-500 hover:bg-amber-400 text-white font-black text-base py-2.5 rounded-2xl shadow-lg transition active:scale-95">
+              レシピ帳
+            </button>
+            <button onclick="openGalleryModal()" class="bg-pink-600 hover:bg-pink-500 text-white font-black text-base py-2.5 rounded-2xl shadow-lg transition active:scale-95">
+              ギャラリー
+            </button>
+          </div>
+
+          <button onclick="openDiscardModal()" class="w-full bg-slate-800 hover:bg-rose-900/90 border-2 border-slate-600 hover:border-rose-400 text-slate-200 hover:text-rose-100 font-black text-base py-2.5 rounded-2xl shadow-lg transition active:scale-95">
+            素材を捨てる
+          </button>
+        </div>
+      </div>
+
+      <!-- Fixed Bottom 12-Material Stock Bar -->
+      <div class="shrink-0 bg-slate-950/95 border-t-3 border-amber-400/60 px-3 py-2 z-20">
+        <div id="day-bottom-bar" class="grid grid-cols-12 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SCENE 3: DAYTIME TOWN MARKET                                 -->
+    <!-- ============================================================ -->
+    <section id="scene-day-town" class="hidden scene-screen flex flex-col justify-between">
+      <div id="shop-bg-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+      <div class="absolute inset-0 bg-slate-950/30 pointer-events-none"></div>
+
+      <div class="relative z-20 flex items-center justify-between px-6 pt-3 pb-1.5 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="bg-[#111322]/92 border-2 border-amber-400 rounded-2xl px-5 py-1.5 text-2xl font-black text-amber-300 shadow-lg">
+            所持金：<span id="shop-gold-text">200G</span>
+          </div>
+          <div class="bg-[#111322]/92 border-2 border-emerald-400 rounded-2xl px-4 py-1.5 text-lg font-black text-emerald-300 shadow-lg">
+            棚の空き：<span id="town-free-slots">21</span>個
+          </div>
+        </div>
+        <button onclick="leaveTownMarket()" class="fantasy-btn rounded-2xl px-9 py-2.5 text-xl font-black text-white">
+          店を出る
+        </button>
+      </div>
+
+      <div class="relative z-10 flex-1 min-h-0 grid grid-cols-12 gap-3 px-4 pb-1 items-end">
+        <div class="col-span-4 h-full relative flex items-end justify-center pointer-events-none">
+          <div id="shopkeeper-actor" class="w-full h-[585px] flex items-end justify-center scale-125 origin-bottom"></div>
+          <div class="absolute bottom-2 left-2 right-2 bg-[#1a1525]/92 border-2 border-amber-400/80 rounded-2xl px-3 py-2 text-xl font-black text-amber-100 shadow-2xl text-center">
+            良い素材が揃ってるぜ！」
+          </div>
+        </div>
+
+        <div class="col-span-5 h-[96%] self-center flex flex-col justify-between gap-2.5">
+          <div class="bg-[#111322]/92 backdrop-blur-md border-2 border-amber-400/70 rounded-3xl p-3 flex-1 flex flex-col justify-center">
+            <div id="town-materials-grid" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <div class="bg-[#111322]/92 backdrop-blur-md border-2 border-purple-400/60 rounded-3xl p-2.5 shrink-0">
+            <div id="town-support-list" class="grid grid-cols-2 gap-2.5"></div>
+          </div>
+        </div>
+
+        <div class="col-span-3 h-[96%] self-center bg-[#111322]/92 backdrop-blur-md border-2 border-slate-600 rounded-3xl p-3 flex flex-col justify-between gap-2.5">
+          <div id="town-upgrades-list" class="flex-1 flex flex-col justify-between gap-2.5"></div>
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-slate-950/95 border-t-3 border-amber-400/60 px-3 py-2 z-20">
+        <div id="shop-bottom-bar" class="grid grid-cols-12 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SCENE 4: NIGHT CHOICE SCREEN                                 -->
+    <!-- ============================================================ -->
+    <section id="scene-night-choice" class="hidden scene-screen flex flex-col justify-between">
+      <div id="night-choice-bg-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+
+      <div class="relative flex-1 min-h-0 flex items-end justify-between px-6">
+        <!-- Left: Melan Standee Grounded -->
+        <div class="relative z-10 w-[490px] h-[650px] -ml-4 flex items-end justify-center pointer-events-none">
+          <div id="melan-night-choice-actor" class="w-full h-[650px] flex items-end justify-center"></div>
+        </div>
+
+        <!-- Center: Top Speech Bubble + Action Buttons + Harpy Quest -->
+        <div class="relative z-10 w-[450px] h-full flex flex-col items-center justify-start pt-5 gap-3">
+          <div id="night-choice-bubble" class="w-full bg-indigo-950/95 text-indigo-100 border-3 border-indigo-400 rounded-3xl px-5 py-3 text-2xl font-black shadow-2xl text-center">
+            今夜はどうしようかな…？
+          </div>
+
+          <div id="night-harpy-quest-box" class="hidden w-full bg-rose-950/95 backdrop-blur-md border-3 border-rose-400 rounded-2xl p-3.5 shadow-2xl">
+            <div class="text-xl font-black text-rose-200 mb-2 text-center">ハーピー特効薬</div>
+            <div id="night-harpy-req-list" class="grid grid-cols-2 gap-1.5 mb-2.5"></div>
+            <button id="btn-night-cure-harpy" onclick="cureHarpyNow()" disabled
+              class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 disabled:from-slate-700 disabled:to-slate-800 disabled:text-slate-400 text-slate-950 font-black text-xl shadow-lg transition">
+              特効薬を調合して治す
+            </button>
+          </div>
+
+          <div class="w-full flex flex-col gap-3.5 my-auto pb-3">
+            <button id="btn-open-night-shop" onclick="enterNightShopWithStartCue()" class="fantasy-btn rounded-2xl py-5 px-8 text-center">
+              <span id="btn-open-night-shop-title" class="text-3xl font-black text-white tracking-widest">営業を始める</span>
+            </button>
+
+            <button onclick="openSugorokuExplore('night')" class="fantasy-btn rounded-2xl py-5 px-8 text-center">
+              <span id="btn-night-explore-title" class="text-3xl font-black text-emerald-200 tracking-widest">休業して探索</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Time Badge ("夜") + Vertical Status Box + Recipe/Gallery/Discard Buttons -->
+        <div class="relative z-10 w-[280px] self-center flex flex-col gap-2.5">
+          <div class="bg-[#111322]/92 backdrop-blur-md border-2 border-indigo-400/70 rounded-3xl p-4 shadow-2xl flex flex-col gap-3">
+            <div class="border-b border-slate-700 pb-2.5">
+              <div class="flex items-center justify-between mb-1">
+                <span class="px-3.5 py-0.5 rounded-full bg-indigo-500 text-white font-black text-base tracking-widest shadow">
+                  夜
+                </span>
+                <span class="text-xs font-black text-indigo-300">経過日数</span>
+              </div>
+              <div id="night-status-days" class="text-3xl font-black text-white mt-0.5">1日目 / 30日</div>
+            </div>
+            <div class="border-b border-slate-700 pb-2.5">
+              <div class="text-xs font-black text-amber-300">所持金</div>
+              <div id="night-status-gold" class="text-3xl font-black text-amber-200 mt-0.5">200G</div>
+            </div>
+            <div>
+              <div class="text-xs font-black text-emerald-300">保管棚 (Lv<span id="night-status-shelf-lv">1</span>)</div>
+              <div id="night-status-stock" class="text-3xl font-black text-white mt-0.5">9 / 30</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="openRecipeModal()" class="bg-amber-500 hover:bg-amber-400 text-white font-black text-base py-2.5 rounded-2xl shadow-lg transition active:scale-95">
+              レシピ帳
+            </button>
+            <button onclick="openGalleryModal()" class="bg-pink-600 hover:bg-pink-500 text-white font-black text-base py-2.5 rounded-2xl shadow-lg transition active:scale-95">
+              ギャラリー
+            </button>
+          </div>
+
+          <button onclick="openDiscardModal()" class="w-full bg-slate-800 hover:bg-rose-900/90 border-2 border-slate-600 hover:border-rose-400 text-slate-200 hover:text-rose-100 font-black text-base py-2.5 rounded-2xl shadow-lg transition active:scale-95">
+            素材を捨てる
+          </button>
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-slate-950/95 border-t-3 border-indigo-400/60 px-3 py-2 z-20">
+        <div id="night-choice-bottom-bar" class="grid grid-cols-12 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SCENE 5: NIGHT SHOPPING RUSH (NO INPUT LOCK ON REFUSE)       -->
+    <!-- ============================================================ -->
+    <section id="scene-night-shop" class="hidden scene-screen flex flex-col justify-between">
+      <div id="night-bg-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+
+      <div class="relative z-30 flex items-start justify-between px-5 pt-3 pointer-events-none">
+        <div class="flex items-center gap-3 pointer-events-auto">
+          <div class="bg-[#0d0f1a]/92 backdrop-blur border-2 border-slate-600 rounded-2xl px-5 py-2 shadow-xl flex items-baseline gap-1.5">
+            <span class="text-base font-black text-slate-300">残り</span>
+            <span id="night-timer-text" class="text-5xl font-black text-white leading-none">30.0</span>
+            <span class="text-lg font-black text-slate-300">秒</span>
+          </div>
+
+          <div class="bg-[#0d0f1a]/92 border-2 border-sky-400/70 rounded-2xl px-4 py-2 text-center shadow-lg">
+            <span class="text-xs text-slate-300 font-black block">接客</span>
+            <span id="night-served-text" class="text-2xl font-black text-sky-300 leading-none">0人</span>
+          </div>
+
+          <div class="bg-[#0d0f1a]/92 border-2 border-amber-400/70 rounded-2xl px-4 py-2 text-center shadow-lg">
+            <span class="text-xs text-slate-300 font-black block">売上</span>
+            <span id="night-gold-text" class="text-2xl font-black text-amber-300 leading-none">0G</span>
+          </div>
+
+          <button onclick="finishNightPhase()" class="bg-rose-600 hover:bg-rose-500 border-2 border-rose-200 text-white text-lg font-black px-5 py-3 rounded-2xl shadow-xl transition active:scale-95">
+            閉店する
+          </button>
+        </div>
+
+        <div class="pointer-events-auto w-[450px] bg-[#161826]/94 backdrop-blur-md border-2 border-slate-600 rounded-3xl p-4 shadow-2xl flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-lg font-black text-white">調合スロット（最大3個）</span>
+            <button onclick="clearCauldron()" class="text-sm font-black text-white bg-slate-700 hover:bg-slate-600 px-3.5 py-1 rounded-xl">
+              リセット
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div id="mix-slot-0" onclick="removeMixSlot(0)" class="h-[82px] rounded-2xl bg-[#0b0d14] border-2 border-dashed border-slate-500 flex flex-col items-center justify-center cursor-pointer hover:border-purple-300 transition">
+              <span class="text-sm text-slate-400 font-extrabold">1つ目</span>
+            </div>
+            <div id="mix-slot-1" onclick="removeMixSlot(1)" class="h-[82px] rounded-2xl bg-[#0b0d14] border-2 border-dashed border-slate-500 flex flex-col items-center justify-center cursor-pointer hover:border-purple-300 transition">
+              <span class="text-sm text-slate-400 font-extrabold">2つ目</span>
+            </div>
+            <div id="mix-slot-2" onclick="removeMixSlot(2)" class="h-[82px] rounded-2xl bg-[#0b0d14] border-2 border-dashed border-slate-500 flex flex-col items-center justify-center cursor-pointer hover:border-purple-300 transition">
+              <span class="text-sm text-slate-400 font-extrabold">3つ目</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <button id="btn-serve-potion" onclick="serveBrewedPotion()" class="col-span-2 bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-50 active:scale-95 transition text-white font-black text-2xl py-3 rounded-2xl shadow-lg">
+              調合して渡す！
+            </button>
+            <button id="btn-refuse-customer" onclick="refuseFrontCustomer()" class="col-span-1 bg-slate-700 hover:bg-slate-600 disabled:opacity-50 active:scale-95 transition text-slate-100 font-black text-lg py-3 rounded-2xl">
+              お断り
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="leaving-customers-layer" class="absolute inset-0 pointer-events-none z-15"></div>
+
+      <div id="queue-slot-2" class="absolute left-[360px] bottom-[360px] w-[126px] h-[126px] flex flex-col items-center justify-end z-10 opacity-85 scale-75 transition-all duration-300 pointer-events-none"></div>
+      <div id="queue-slot-1" class="absolute left-[445px] bottom-[295px] w-[150px] h-[150px] flex flex-col items-center justify-end z-10 opacity-95 scale-90 transition-all duration-300 pointer-events-none"></div>
+      <div id="queue-slot-0" class="absolute left-[530px] bottom-[225px] w-[192px] h-[192px] flex flex-col items-center justify-end z-20 transition-all duration-300 pointer-events-none"></div>
+
+      <div id="melan-night-actor" class="absolute left-[725px] bottom-[95px] w-[205px] h-[230px] z-20 transition-all duration-200 pointer-events-none"></div>
+
+      <div id="cauldron-night-actor" class="absolute right-[25px] bottom-[120px] w-[210px] h-[210px] z-15 anim-glow pointer-events-none"></div>
+
+      <div class="absolute left-5 bottom-[96px] z-30 w-[520px] bg-[#161826]/92 backdrop-blur-md text-white rounded-3xl p-4 border-2 border-slate-600 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-700 pb-2 mb-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span id="order-tier-badge" class="text-sm font-black px-3 py-0.5 rounded-lg bg-sky-500 text-slate-950 shrink-0">常連</span>
+            <span id="order-name" class="font-black text-2xl text-white truncate">スライム</span>
+          </div>
+          <span id="order-price" class="font-black text-amber-400 text-2xl shrink-0">+120G</span>
+        </div>
+        <div class="flex items-center justify-between text-base font-black mb-2.5">
+          <span id="order-rx-title" class="text-indigo-200 truncate">処方箋：プルプル保湿液</span>
+          <span id="order-serve-count" class="text-rose-400 shrink-0">仲良し 0/10</span>
+        </div>
+        <div id="order-req-badges" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div id="night-toast" class="hidden absolute inset-x-0 top-[26%] flex justify-center z-40 pointer-events-none">
+        <div id="night-toast-badge" class="px-6 py-3 rounded-2xl font-black text-xl shadow-2xl border-2"></div>
+      </div>
+
+      <div id="night-start-cue" class="hidden absolute inset-0 bg-slate-950/50 flex items-center justify-center z-40 pointer-events-none">
+        <div class="anim-start-cutin text-7xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-300 to-pink-300 drop-shadow-[0_4px_24px_rgba(251,191,36,0.95)]">
+          START!
+        </div>
+      </div>
+
+      <div class="relative z-30 shrink-0 bg-slate-950/95 border-t-3 border-amber-400/60 px-3 py-2">
+        <div id="night-bottom-bar" class="grid grid-cols-12 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- SCENE 6: EXPLORATION MAP (STOCK DISPLAY + CLICKABLE GOAL)    -->
+    <!-- ============================================================ -->
+    <section id="scene-explore" class="hidden scene-screen flex flex-col justify-between">
+      <div id="explore-map-layer" class="absolute inset-0 w-full h-full pointer-events-none"></div>
+
+      <div id="explore-melan-pin" class="absolute w-[156px] h-[176px] -translate-x-1/2 -translate-y-[84%] transition-all duration-500 z-20 pointer-events-none drop-shadow-2xl"></div>
+
+      <div class="absolute top-9 left-10 z-30 flex items-start gap-4">
+        <div class="relative w-[252px] h-[252px] flex items-center justify-center drop-shadow-[0_14px_30px_rgba(0,0,0,0.92)]">
+          <div class="absolute -top-3 z-30 w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[24px] border-t-rose-500 drop-shadow"></div>
+          <canvas id="roulette-canvas" width="252" height="252" class="w-full h-full rounded-full border-4 border-amber-300 bg-slate-950/90"></canvas>
+          <button id="btn-roulette-push" onclick="spinExpeditionRoulette()" class="absolute z-20 w-[88px] h-[88px] rounded-full bg-gradient-to-b from-rose-500 to-red-700 hover:from-rose-400 hover:to-red-600 disabled:from-slate-600 disabled:to-slate-800 border-3 border-amber-200 shadow-[0_0_22px_rgba(244,63,94,0.85)] active:scale-90 transition flex items-center justify-center text-white font-black text-xl tracking-wider">
+            PUSH
+          </button>
+        </div>
+
+        <div id="exp-manual-items" class="flex flex-col gap-2 pt-3"></div>
+      </div>
+
+      <!-- Top-Right: Current Shelf Stock + Gold Pill + "持ち帰る" Button -->
+      <div class="absolute top-5 right-5 z-30 flex items-center gap-3">
+        <div class="bg-slate-950/92 border-2 border-emerald-400 rounded-2xl px-4 py-2.5 text-lg font-black text-emerald-300 shadow-xl">
+          保管棚：<span id="exp-stock-text">9 / 30</span>
+        </div>
+        <div id="exp-gold-pill" class="hidden bg-slate-950/92 border-2 border-amber-400 rounded-2xl px-4 py-2.5 text-lg font-black text-amber-300 shadow-xl">
+          拾ったお金：+<span id="exp-bag-gold">0</span>G
+        </div>
+        <button id="btn-retreat-home" onclick="retreatFromExpedition()" class="fantasy-btn rounded-2xl py-3.5 px-9 text-2xl font-black text-amber-200">
+          持ち帰る
+        </button>
+      </div>
+
+      <div id="exp-event-banner" class="hidden absolute top-5 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+        <div id="exp-event-badge" class="bg-slate-950/95 border-2 border-amber-300 text-amber-100 px-6 py-2 rounded-2xl font-black text-lg shadow-2xl whitespace-nowrap"></div>
+      </div>
+
+      <!-- Center Popup for Failure (Auto-exit) OR Goal Reached (Click to proceed!) -->
+      <div id="exp-center-overlay" class="hidden absolute inset-0 bg-slate-950/35 flex items-center justify-center z-40 pointer-events-none">
+        <div id="exp-center-card" onclick="handleExploreCenterBannerClick()" class="anim-center-pop bg-slate-950/95 border-4 border-rose-500 rounded-3xl px-14 py-8 shadow-[0_0_55px_rgba(0,0,0,0.95)] text-center">
+          <div id="exp-center-title" class="text-5xl font-black tracking-widest text-rose-400">
+            探索失敗
+          </div>
+          <div id="exp-center-sub" class="hidden mt-3 text-base font-black text-amber-200 animate-pulse">
+            ▼ タップで次へ
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-30 mt-auto bg-slate-950/95 border-t-3 border-amber-400/60 px-3 py-2">
+        <div id="exp-live-bag-strip" class="grid grid-cols-12 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- MODALS                                                       -->
+    <!-- ============================================================ -->
+
+    <!-- Discard Materials Modal (Storage Management) -->
+    <div id="modal-discard" class="hidden absolute inset-0 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+      <div class="bg-slate-900 border-3 border-rose-400/80 rounded-3xl max-w-4xl w-full max-h-[88%] flex flex-col p-6 shadow-2xl">
+        <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-4 shrink-0">
+          <div class="flex items-center gap-4">
+            <h2 class="text-2xl font-black text-rose-200">保管棚の整理（素材を捨てる）</h2>
+            <span class="px-4 py-1 rounded-xl bg-slate-950 border border-emerald-400/60 text-emerald-300 font-black text-base">
+              現在の在庫：<span id="discard-stock-label">9 / 30</span>
+            </span>
+          </div>
+          <button onclick="closeDiscardModal()" class="bg-slate-700 hover:bg-slate-600 text-white font-black px-5 py-2 rounded-xl text-base">
+            閉じる
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-300 font-bold mb-3 shrink-0">
+          不要な素材を捨てて保管棚の空き枠を作れます（※捨てた素材は元に戻りません）。
+        </p>
+
+        <div id="discard-materials-grid" class="grid grid-cols-4 gap-3 overflow-y-auto pr-1 flex-1 min-h-0"></div>
+      </div>
+    </div>
+
+    <!-- Ornate Night End Summary Modal -->
+    <div id="modal-night-end" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+      <div class="relative bg-gradient-to-b from-[#23193d] via-[#17112b] to-[#0f0b1d] border-4 border-amber-400 rounded-3xl max-w-xl w-full p-8 shadow-[0_0_0_4px_rgba(120,53,15,0.85),0_25px_60px_rgba(0,0,0,0.95)] text-center">
+        <div class="text-xs font-black tracking-[0.35em] text-amber-300/80 mb-1">◆ DAILY REPORT ◆</div>
+        <h2 id="night-end-title" class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 mb-6">
+          1日目・夜終了！
+        </h2>
+
+        <div class="bg-slate-950/85 rounded-2xl p-5 mb-7 flex flex-col gap-3.5 text-xl border-2 border-amber-400/40 shadow-inner">
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+            <span class="text-slate-300 font-extrabold">今夜のお客さん</span>
+            <span id="end-served" class="font-black text-2xl text-sky-300">0人</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+            <span class="text-slate-300 font-extrabold">今夜の売上</span>
+            <span id="end-earned" class="font-black text-2xl text-amber-300">+0G</span>
+          </div>
+          <div class="flex justify-between items-center border-b border-slate-800 pb-2.5">
+            <span class="text-slate-300 font-extrabold">現在の所持金</span>
+            <span id="end-gold" class="font-black text-2xl text-white">200G</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-slate-300 font-extrabold">保管棚の在庫</span>
+            <span id="end-stock" class="font-black text-2xl text-emerald-300">0 / 30個</span>
+          </div>
+        </div>
+
+        <button onclick="handleNightSummaryProceed()" class="w-full fantasy-btn text-amber-200 font-black py-4 px-6 rounded-2xl text-2xl tracking-widest">
+          おやすみなさい
+        </button>
+      </div>
+    </div>
+
+    <!-- Newly Unlocked 2-Shot Still Reward Modal (Shown AFTER clicking "おやすみなさい") -->
+    <div id="modal-2shot-reward" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex flex-col items-center justify-center p-6 z-50">
+      <div class="anim-center-pop flex flex-col items-center max-w-3xl w-full">
+        <div id="reward-2shot-title" class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-pink-200 to-amber-200 drop-shadow-[0_4px_18px_rgba(244,114,182,0.85)] mb-4">
+          スライムと仲良くなった！
+        </div>
+        <div id="reward-2shot-img-box" class="w-full aspect-video rounded-3xl overflow-hidden border-4 border-pink-400 shadow-[0_0_50px_rgba(244,114,182,0.65)] bg-slate-900 flex items-center justify-center mb-5"></div>
+        <button onclick="close2ShotRewardAndAdvance()" class="fantasy-btn rounded-2xl px-12 py-3.5 text-2xl font-black text-amber-200">
+          次へ
+        </button>
+      </div>
+    </div>
+
+    <!-- Day 30 Final Ending Result Modal -->
+    <div id="modal-ending" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-6 z-50">
+      <div class="bg-gradient-to-b from-[#23193d] to-[#110d22] border-4 border-amber-400 rounded-3xl max-w-4xl w-full p-6 shadow-2xl grid grid-cols-12 gap-5 items-center">
+        <div class="col-span-6 flex flex-col items-center">
+          <div id="ending-still-box" class="w-full aspect-video rounded-2xl overflow-hidden border-2 border-amber-300/80 bg-slate-950 flex items-center justify-center shadow-xl"></div>
+        </div>
+
+        <div class="col-span-6 text-center flex flex-col justify-between">
+          <h2 id="ending-title" class="text-2xl font-black text-amber-200 mb-4">【ベストエンド】</h2>
+
+          <div class="bg-slate-950/85 border-2 border-amber-400/50 rounded-2xl p-4 mb-4 flex flex-col gap-2.5 text-lg">
+            <div class="flex justify-between">
+              <span class="text-slate-300 font-bold">最終所持金</span>
+              <span id="ending-gold" class="font-black text-amber-200">0G</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-300 font-bold">累計接客数</span>
+              <span id="ending-served" class="font-black text-sky-300">0人</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-300 font-bold">ハーピー救出</span>
+              <span id="ending-harpy" class="font-black text-emerald-300">達成</span>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-2.5">
+            <button onclick="openGalleryModal()" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-black py-3 px-4 rounded-xl shadow text-lg transition">
+              特典ギャラリーを見る
+            </button>
+            <button onclick="location.reload()" class="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-black py-3 px-4 rounded-xl shadow text-lg transition">
+              タイトルへ戻る
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipe & Monster Encyclopedia Modal -->
+    <div id="modal-recipes" class="hidden absolute inset-0 bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-6 z-50">
+      <div class="bg-slate-900 border-3 border-amber-400/60 rounded-3xl max-w-5xl w-full h-[88%] flex flex-col p-5 shadow-2xl">
+        <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-3 shrink-0">
+          <h2 class="text-2xl font-black text-amber-200">モンスター処方箋図鑑（10回接客で2ショット解放）</h2>
+          <button onclick="closeRecipeModal()" class="bg-slate-700 hover:bg-slate-600 text-white font-black px-5 py-2 rounded-xl text-base">
+            閉じる
+          </button>
+        </div>
+        <div id="recipe-book-grid" class="grid grid-cols-2 gap-3 overflow-y-auto pr-1 flex-1 min-h-0"></div>
+      </div>
+    </div>
+
+    <!-- Bonus Gallery Modal -->
+    <div id="modal-gallery" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-6 z-50">
+      <div class="bg-slate-900 border-3 border-pink-400/70 rounded-3xl max-w-5xl w-full h-[88%] flex flex-col p-5 shadow-2xl">
+        <div class="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-3 shrink-0">
+          <h2 class="text-2xl font-black text-pink-200">特典ギャラリー</h2>
+          <button onclick="closeGalleryModal()" class="bg-slate-700 hover:bg-slate-600 text-white font-black px-5 py-2 rounded-xl text-base">
+            閉じる
+          </button>
+        </div>
+
+        <div class="overflow-y-auto pr-1 flex-1 min-h-0 space-y-4">
+          <div id="gallery-endings-grid" class="grid grid-cols-4 gap-3"></div>
+          <div id="gallery-2shots-grid" class="grid grid-cols-4 gap-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Still Fullscreen Preview Modal -->
+    <div id="modal-still-preview" onclick="closeStillPreview()" class="hidden absolute inset-0 bg-slate-950/95 flex flex-col items-center justify-center p-6 z-50 cursor-pointer">
+      <div id="still-preview-img-box" class="max-w-4xl w-full aspect-video rounded-2xl overflow-hidden border-3 border-amber-300 shadow-2xl bg-slate-900 flex items-center justify-center"></div>
+      <div id="still-preview-caption" class="mt-3 text-xl font-black text-amber-200"></div>
+    </div>
+
+  </div>
+
+  <!-- ==================== JAVASCRIPT GAME ENGINE ==================== -->
+  <script>
+    // =========================================================
+    // 0. RESPONSIVE VIEWPORT AUTO-SCALER (1280x740 -> ANY SCREEN)
+    // =========================================================
+    function fitGameViewport() {
+      const vp = document.getElementById('game-viewport');
+      if (!vp) return;
+      const targetW = 1280;
+      const targetH = 740;
+      const scale = Math.min(window.innerWidth / targetW, window.innerHeight / targetH);
+      vp.style.transform = `scale(${scale})`;
+    }
+    window.addEventListener('resize', fitGameViewport);
+    window.addEventListener('orientationchange', () => setTimeout(fitGameViewport, 120));
+
+    // =========================================================
+    // 1. AUDIO SYSTEM: BGM CROSSFADE LOOP & SE (SOUNDS/ FOLDER)
+    // =========================================================
+    let audioCtx = null;
+    let soundEnabled = true;
+    const loadedSounds = {};
+
+    const BGM_FILES = {
+      title: 'bgm_title.mp3',
+      day: 'bgm_day.mp3',
+      night_shop: 'bgm_night_shop.mp3',
+      explore: 'bgm_explore.mp3',
+      story: 'bgm_story.mp3',
+      crisis: 'bgm_crisis.mp3'
+    };
+    const bgmPlayers = {};
+    let currentBgmKey = null;
+    const BGM_TARGET_VOL = 0.42;
+
+    function initBgmPlayers() {
+      Object.entries(BGM_FILES).forEach(([key, file]) => {
+        const audio = new Audio('sounds/' + file);
+        audio.preload = 'auto';
+        audio.volume = 0;
+
+        audio.addEventListener('timeupdate', () => {
+          if (!soundEnabled || currentBgmKey !== key || !audio.duration) return;
+          const remain = audio.duration - audio.currentTime;
+          if (remain <= 1.2 && remain > 0) {
+            audio.volume = Math.max(0, BGM_TARGET_VOL * (remain / 1.2));
+          } else if (audio.currentTime < 0.8) {
+            audio.volume = Math.min(BGM_TARGET_VOL, BGM_TARGET_VOL * (audio.currentTime / 0.8));
+          } else if (!audio._fadingOut) {
+            audio.volume = BGM_TARGET_VOL;
+          }
+        });
+
+        audio.addEventListener('ended', () => {
+          if (currentBgmKey === key && soundEnabled) {
+            audio.currentTime = 0;
+            audio.volume = 0;
+            audio.play().catch(() => {});
+          }
+        });
+
+        bgmPlayers[key] = audio;
+      });
+    }
+
+    function fadeAudioVolume(audio, targetVol, durationMs = 600, onDone = null) {
+      if (!audio) return;
+      clearInterval(audio._fadeTimer);
+      const startVol = audio.volume;
+      const steps = 15;
+      const stepTime = durationMs / steps;
+      let step = 0;
+      audio._fadeTimer = setInterval(() => {
+        step++;
+        const t = Math.min(1, step / steps);
+        audio.volume = Math.max(0, Math.min(1, startVol + (targetVol - startVol) * t));
+        if (t >= 1) {
+          clearInterval(audio._fadeTimer);
+          if (onDone) onDone();
+        }
+      }, stepTime);
+    }
+
+    function playBGM(key) {
+      if (currentBgmKey === key) {
+        const cur = bgmPlayers[key];
+        if (cur && soundEnabled && cur.paused) {
+          cur.play().catch(() => {});
+          fadeAudioVolume(cur, BGM_TARGET_VOL, 600);
+        }
+        return;
+      }
+
+      if (currentBgmKey && bgmPlayers[currentBgmKey]) {
+        const prev = bgmPlayers[currentBgmKey];
+        prev._fadingOut = true;
+        fadeAudioVolume(prev, 0, 550, () => {
+          prev.pause();
+          prev.currentTime = 0;
+          prev._fadingOut = false;
+        });
+      }
+
+      currentBgmKey = key;
+      const next = bgmPlayers[key];
+      if (!next) return;
+      next._fadingOut = false;
+      next.volume = 0;
+      if (soundEnabled) {
+        next.play().then(() => {
+          fadeAudioVolume(next, BGM_TARGET_VOL, 650);
+        }).catch(() => {});
+      }
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound-title');
+      if (btn) btn.textContent = soundEnabled ? '🔊' : '🔇';
+
+      if (currentBgmKey && bgmPlayers[currentBgmKey]) {
+        const cur = bgmPlayers[currentBgmKey];
+        if (soundEnabled) {
+          cur.play().catch(() => {});
+          fadeAudioVolume(cur, BGM_TARGET_VOL, 400);
+        } else {
+          cur.pause();
+        }
+      }
+    }
+
+    function preloadSoundFile(key, filename) {
+      const a = new Audio('sounds/' + filename);
+      a.addEventListener('canplaythrough', () => { loadedSounds[key] = a; }, { once: true });
+      a.load();
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+
+      if (loadedSounds[type]) {
+        try {
+          const clone = loadedSounds[type].cloneNode();
+          clone.play().catch(() => {});
+          return;
+        } catch (e) {}
+      }
+
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'knock' || type === 'bang') {
+          [0, 0.16].forEach(offset => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.frequency.setValueAtTime(type === 'bang' ? 120 : 160, now + offset);
+            o.frequency.exponentialRampToValueAtTime(55, now + offset + 0.1);
+            g.gain.setValueAtTime(0.38, now + offset);
+            g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.12);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + offset); o.stop(now + offset + 0.12);
+          });
+        } else if (type === 'heal' || type === 'great') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(523, now);
+          osc.frequency.setValueAtTime(659, now + 0.07);
+          osc.frequency.setValueAtTime(784, now + 0.14);
+          osc.frequency.setValueAtTime(1046, now + 0.21);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.35);
+        } else if (type === 'pop' || type === 'run') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(780, now + 0.08);
+          gain.gain.setValueAtTime(0.15, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'coin') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(987, now);
+          osc.frequency.setValueAtTime(1318, now + 0.08);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now); osc.stop(now + 0.25);
+        } else if (type === 'penalty' || type === 'splash') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(110, now + 0.28);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now); osc.stop(now + 0.3);
+        } else if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(840, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+          osc.start(now); osc.stop(now + 0.04);
+        } else if (type === 'skull') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.45);
+          gain.gain.setValueAtTime(0.25, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
+          osc.start(now); osc.stop(now + 0.46);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 2. MASTER DATA
+    // =========================================================
+    const MATERIALS = [
+      { id: 'fire_grass',  file: 'mat_01.png', name: '火の草',         lv: 1, buyPrice: 30,   icon: '🌿' },
+      { id: 'blue_drop',   file: 'mat_02.png', name: '青のしずく',     lv: 1, buyPrice: 30,   icon: '💧' },
+      { id: 'crystal',     file: 'mat_03.png', name: 'クリスタル',     lv: 2, buyPrice: 60,   icon: '💎' },
+      { id: 'herb',        file: 'mat_04.png', name: '薬草',           lv: 1, buyPrice: 30,   icon: '🌱' },
+      { id: 'korori',      file: 'mat_05.png', name: 'コロリダケ',     lv: 3, buyPrice: null, icon: '🍄' },
+      { id: 'rainbow_ore', file: 'mat_06.png', name: '虹の石',         lv: 3, buyPrice: null, icon: '🔮' },
+      { id: 'magma_pool',  file: 'mat_07.png', name: 'マグマのたまり', lv: 2, buyPrice: 60,   icon: '🧪' },
+      { id: 'life_water',  file: 'mat_08.png', name: '命の水',         lv: 2, buyPrice: 60,   icon: '🧴' },
+      { id: 'glow_sand',   file: 'mat_09.png', name: '光る砂',         lv: 2, buyPrice: 60,   icon: '⏳' },
+      { id: 'forest_ext',  file: 'mat_10.png', name: '森のエキス',     lv: 2, buyPrice: 60,   icon: '🧉' },
+      { id: 'poison_lump', file: 'mat_11.png', name: 'ドクのカタマリ', lv: 4, buyPrice: null, icon: '☠️' },
+      { id: 'sage_water',  file: 'mat_12.png', name: '賢者の水',       lv: 4, buyPrice: null, icon: '⚗️' }
+    ];
+    const MAT_MAP = Object.fromEntries(MATERIALS.map(m => [m.id, m]));
+
+    const HARPY_CURE_REQ = {
+      life_water: 3,
+      forest_ext: 3,
+      rainbow_ore: 2,
+      crystal: 2,
+      glow_sand: 2,
+      korori: 2
+    };
+
+    const MONSTERS = [
+      { id: 'slime',      num: 1,  name: 'スライム',     tier: 1, rx: 'プルプル保湿液',     req: ['blue_drop', 'blue_drop'], reward: 120, color: '#38bdf8' },
+      { id: 'goblin',     num: 2,  name: 'ゴブリン',     tier: 1, rx: '傷ぐちの塗り薬',     req: ['herb', 'herb'], reward: 120, color: '#4ade80' },
+      { id: 'dragon',     num: 3,  name: 'ちびドラゴン', tier: 1, rx: '火吹きノド飴',       req: ['fire_grass', 'fire_grass', 'blue_drop'], reward: 180, color: '#f87171' },
+      { id: 'ghost',      num: 4,  name: 'ゴースト',     tier: 2, rx: '透明感アップ化粧水', req: ['life_water', 'blue_drop'], reward: 190, color: '#e2e8f0' },
+      { id: 'skeleton',   num: 5,  name: 'スケルトン',   tier: 2, rx: 'カルシウム骨強化薬', req: ['crystal', 'life_water'], reward: 220, color: '#cbd5e1' },
+      { id: 'mimic',      num: 6,  name: 'ミミック',     tier: 2, rx: '蝶番サビ止めオイル', req: ['magma_pool', 'glow_sand'], reward: 240, color: '#d97706' },
+      { id: 'mandragora', num: 7,  name: 'マンドラゴラ', tier: 2, rx: '根っこ栄養ドリンク', req: ['forest_ext', 'forest_ext', 'herb'], reward: 320, color: '#a16207' },
+      { id: 'caitsith',   num: 8,  name: 'ケット・シー', tier: 3, rx: '魔力チャージ目薬',   req: ['rainbow_ore', 'glow_sand', 'blue_drop'], reward: 560, color: '#6366f1' },
+      { id: 'gargoyle',   num: 9,  name: 'ガーゴイル',   tier: 3, rx: '石肌コーティング剤', req: ['korori', 'crystal', 'magma_pool'], reward: 620, color: '#94a3b8' },
+      { id: 'horsehead',  num: 10, name: '馬頭',         tier: 4, rx: '不老不死エリクサー', req: ['sage_water', 'poison_lump', 'rainbow_ore'], reward: 1500, color: '#b45309' }
+    ];
+
+    const SHELF_TIERS = [
+      { lv: 1, cap: 30,  cost: 0 },
+      { lv: 2, cap: 45,  cost: 220 },
+      { lv: 3, cap: 60,  cost: 520 },
+      { lv: 4, cap: 80,  cost: 1100 },
+      { lv: 5, cap: 110, cost: 2200 }
+    ];
+
+    const CAULDRON_TIERS = [
+      { lv: 1, rate: 0.05, cost: 0,    label: '5%' },
+      { lv: 2, rate: 0.15, cost: 300,  label: '15%' },
+      { lv: 3, rate: 0.25, cost: 750,  label: '25%' },
+      { lv: 4, rate: 0.40, cost: 1600, label: '40%' }
+    ];
+
+    const MAP_NODES = [
+      { idx: 0, name: '1. 街の中', stars: 6, x: 13.5, y: 80.5 },
+      { idx: 1, name: '2. 街の外', stars: 5, x: 43.5, y: 72.5 },
+      { idx: 2, name: '3. 郊外',   stars: 4, x: 87.5, y: 79.0 },
+      { idx: 3, name: '4. 森',     stars: 4, x: 68.0, y: 52.5 },
+      { idx: 4, name: '5. 山',     stars: 3, x: 52.0, y: 23.0 },
+      { idx: 5, name: '6. 洞窟',   stars: 3, x: 86.5, y: 27.5 }
+    ];
+
+    // =========================================================
+    // 3. IMAGES/ & SOUNDS/ ASSET LOADER
+    // =========================================================
+    const IMG_DIR = 'images/';
+    const assets = {
+      titleBg: null,
+      titleLogo: null,
+      bg: {},
+      stand: {},
+      mini: {},
+      mat: {},
+      pot: {},
+      item: {},
+      still: {}
+    };
+
+    function loadAssetFile(filename, onSuccess) {
+      const img = new Image();
+      img.onload = () => onSuccess(img);
+      img.onerror = () => {};
+      img.src = IMG_DIR + filename;
+    }
+
+    function initAllAssets() {
+      initBgmPlayers();
+
+      preloadSoundFile('pop', 'se_click.mp3');
+      preloadSoundFile('coin', 'se_coin.mp3');
+      preloadSoundFile('great', 'se_craft.mp3');
+      preloadSoundFile('penalty', 'se_miss.mp3');
+      preloadSoundFile('tick', 'se_roulette.mp3');
+      preloadSoundFile('skull', 'se_skull.mp3');
+      preloadSoundFile('knock', 'se_knock.mp3');
+      preloadSoundFile('bang', 'se_bang.mp3');
+      preloadSoundFile('heal', 'se_heal.mp3');
+      preloadSoundFile('splash', 'se_splash.mp3');
+      preloadSoundFile('run', 'se_run.mp3');
+
+      loadAssetFile('bg_title.jpg', (img) => { assets.titleBg = img.src; renderTitleAssets(); });
+      loadAssetFile('title_logo.png', (img) => { assets.titleLogo = img.src; renderTitleAssets(); });
+
+      [
+        'bg_pharmacy_day.jpg', 'bg_pharmacy_night.jpg', 'bg_shop_day.jpg', 'bg_shop_night.jpg',
+        'bg_forest_day.jpg', 'bg_forest_night.jpg', 'bg_subjugation.jpg'
+      ].forEach(f => {
+        loadAssetFile(f, (img) => { assets.bg[f] = img.src; renderAllBackgrounds(); });
+      });
+
+      [
+        'stand_melan_normal.png', 'stand_melan_think.png', 'stand_melan_surprise.png', 'stand_melan_smile.png', 'stand_melan_trouble.png',
+        'stand_oyaji.png', 'stand_soldier.png', 'stand_slime.png', 'stand_harpy_injured.png', 'stand_harpy_normal.png'
+      ].forEach(f => {
+        loadAssetFile(f, (img) => { assets.stand[f] = img.src; renderMelanDayActor(); renderShopkeeper(); });
+      });
+
+      ['char_melan_normal.png', 'meran_nabe.png', 'mini_melan_happy.png', 'mini_melan_walk.png'].forEach(f => {
+        loadAssetFile(f, (img) => { assets.mini[f] = img.src; });
+      });
+      MONSTERS.forEach(m => {
+        ['wait', 'happy', 'angry'].forEach(st => {
+          const f = `mini_${m.id}_${st}.png`;
+          loadAssetFile(f, (img) => { assets.mini[f] = img.src; });
+        });
+      });
+
+      MATERIALS.forEach(m => {
+        loadAssetFile(m.file, (img) => { assets.mat[m.id] = img.src; renderAllBottomBars(); });
+      });
+      [1, 2, 3, 4].forEach(lv => {
+        loadAssetFile(`pot_0${lv}.png`, (img) => { assets.pot[lv] = img.src; updateCauldronVisual(); });
+      });
+      ['item_charm.png', 'item_feather.png', 'shelf_upgrade.png'].forEach(f => {
+        loadAssetFile(f, (img) => { assets.item[f] = img.src; });
+      });
+
+      ['still_end_best.jpg', 'still_end_normal.jpg', 'still_end_bad.jpg', 'still_end_superbad.jpg', 'still_2shot_harpy.jpg'].forEach(f => {
+        loadAssetFile(f, (img) => { assets.still[f] = img.src; });
+      });
+      MONSTERS.forEach(m => {
+        const f = `still_2shot_${m.id}.jpg`;
+        loadAssetFile(f, (img) => { assets.still[f] = img.src; });
+      });
+    }
+
+    // =========================================================
+    // 4. GRAPHIC RENDER HELPERS
+    // =========================================================
+    function renderTitleAssets() {
+      const bgLayer = document.getElementById('title-bg-layer');
+      const logoLayer = document.getElementById('title-logo-layer');
+      if (assets.titleBg) {
+        bgLayer.innerHTML = `<img src="${assets.titleBg}" class="w-full h-full object-cover"/>`;
+      } else {
+        bgLayer.innerHTML = `<div class="w-full h-full bg-gradient-to-br from-[#23173b] via-[#321f57] to-[#130d24]"></div>`;
+      }
+
+      if (assets.titleLogo) {
+        logoLayer.innerHTML = `<img src="${assets.titleLogo}" class="w-full h-full object-contain drop-shadow-[0_12px_32px_rgba(0,0,0,0.9)] anim-float"/>`;
+      } else {
+        logoLayer.innerHTML = `<h1 class="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-yellow-100 to-pink-200 drop-shadow-[0_6px_22px_rgba(0,0,0,0.9)] tracking-wider">めらんの秘密の薬局</h1>`;
+      }
+    }
+
+    function getBgHTML(filename) {
+      let src = assets.bg[filename];
+      if (!src && filename === 'bg_subjugation.jpg') {
+        src = assets.bg['bg_forest_day.jpg'];
+      }
+      if (src) {
+        return `<img src="${src}" class="w-full h-full object-cover"/>`;
+      }
+      if (filename.includes('shop')) {
+        return `<svg viewBox="0 0 1280 740" preserveAspectRatio="none" class="w-full h-full">
+          <rect width="1280" height="740" fill="#e7c697"/>
+          <rect x="0" y="540" width="1280" height="200" fill="#5c3317"/>
+        </svg>`;
+      }
+      if (filename.includes('forest') || filename.includes('subjugation')) {
+        return `<svg viewBox="0 0 1280 740" preserveAspectRatio="none" class="w-full h-full">
+          <rect width="1280" height="740" fill="${filename.includes('night') ? '#0f2922' : '#86c67c'}"/>
+        </svg>`;
+      }
+      if (filename.includes('night')) {
+        return `<svg viewBox="0 0 1280 740" preserveAspectRatio="none" class="w-full h-full">
+          <rect width="1280" height="740" fill="#1d1830"/>
+          <polygon points="0,420 1280,260 1280,740 0,740" fill="#323347"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 1280 740" preserveAspectRatio="none" class="w-full h-full">
+        <rect width="1280" height="740" fill="#f2dcb3"/>
+        <polygon points="0,420 1280,260 1280,740 0,740" fill="#b09e8d"/>
+      </svg>`;
+    }
+
+    function renderAllBackgrounds() {
+      document.getElementById('day-bg-layer').innerHTML = getBgHTML('bg_pharmacy_day.jpg');
+      document.getElementById('shop-bg-layer').innerHTML = getBgHTML('bg_shop_day.jpg');
+      document.getElementById('night-choice-bg-layer').innerHTML = getBgHTML('bg_pharmacy_night.jpg');
+      document.getElementById('night-bg-layer').innerHTML = getBgHTML('bg_pharmacy_night.jpg');
+      document.getElementById('explore-map-layer').innerHTML = getBgHTML(state.expOrigin === 'night' ? 'bg_forest_night.jpg' : 'bg_forest_day.jpg');
+    }
+
+    function getStandeeHTML(filename, isSilhouette = false) {
+      if (!filename) return '';
+      let src = assets.stand[filename];
+      if (!src && filename.startsWith('stand_melan_')) {
+        src = assets.stand['stand_melan_normal.png'];
+      }
+      if (!src && filename === 'stand_harpy_injured.png') {
+        src = assets.stand['stand_harpy_normal.png'];
+      }
+      const silClass = isSilhouette ? 'silhouette-dark' : 'drop-shadow-[0_10px_25px_rgba(0,0,0,0.85)]';
+      if (src) {
+        return `<img src="${src}" class="w-full h-full object-contain object-bottom ${silClass}"/>`;
+      }
+
+      if (filename.includes('oyaji')) {
+        return `<svg viewBox="0 0 200 240" class="w-full h-full ${silClass}">
+          <path d="M40 120 C35 90, 165 90, 160 120 L168 240 L32 240 Z" fill="#7c2d12" stroke="#451a03" stroke-width="4"/>
+          <circle cx="100" cy="65" r="38" fill="#fed7aa" stroke="#9a3412" stroke-width="4"/>
+          <path d="M65 75 Q100 115 135 75 Z" fill="#475569"/>
+        </svg>`;
+      }
+      if (filename.includes('slime')) {
+        return `<svg viewBox="0 0 200 200" class="w-full h-full ${silClass}">
+          <path d="M30 160 C30 85, 170 85, 170 160 C170 190, 30 190, 30 160 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="4"/>
+          <circle cx="80" cy="135" r="7" fill="#0f172a"/><circle cx="120" cy="135" r="7" fill="#0f172a"/>
+        </svg>`;
+      }
+      if (filename.includes('harpy')) {
+        const injured = filename.includes('injured');
+        return `<svg viewBox="0 0 200 240" class="w-full h-full ${silClass}">
+          <path d="M20 120 Q60 70 100 120 Q140 70 180 120 Q150 175 100 155 Q50 175 20 120 Z" fill="${injured ? '#94a3b8' : '#f472b6'}" stroke="#831843" stroke-width="3"/>
+          <circle cx="100" cy="70" r="32" fill="#ffedd5" stroke="#7c2d12" stroke-width="3"/>
+        </svg>`;
+      }
+      return `<svg viewBox="0 0 200 240" class="w-full h-full ${silClass}">
+        <path d="M60 120 L40 240 L160 240 L140 120 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="3"/>
+        <circle cx="100" cy="68" r="36" fill="#ffedd5" stroke="#7c2d12" stroke-width="3"/>
+        <path d="M62 68 C64 25, 136 25, 138 68 C115 55, 85 55, 62 68 Z" fill="#93c5fd" stroke="#1e3a8a" stroke-width="3"/>
+      </svg>`;
+    }
+
+    function getMiniMelanHTML(pose) {
+      let file = 'char_melan_normal.png';
+      if (pose === 'brew' || pose === 'craft') file = 'meran_nabe.png';
+      else if (pose === 'happy') file = 'mini_melan_happy.png';
+      else if (pose === 'walk') file = 'mini_melan_walk.png';
+
+      const src = assets.mini[file] || assets.mini['char_melan_normal.png'];
+      if (src) {
+        return `<img src="${src}" class="w-full h-full object-contain drop-shadow-xl"/>`;
+      }
+      return `<svg viewBox="0 0 110 120" class="w-full h-full">
+        <path d="M35 64 L25 98 L77 98 L67 64 Z" fill="#1e3a8a" stroke="#0f172a" stroke-width="2.2"/>
+        <circle cx="52" cy="38" r="21" fill="#ffedd5" stroke="#7c2d12" stroke-width="1.8"/>
+        <path d="M31 36 C33 16, 71 16, 73 36 C60 30, 44 30, 31 36 Z" fill="#bfdbfe" stroke="#1e3a8a" stroke-width="2"/>
+      </svg>`;
+    }
+
+    function getMiniMonsterHTML(mon, mood = 'wait') {
+      const file = `mini_${mon.id}_${mood}.png`;
+      const src = assets.mini[file] || assets.mini[`mini_${mon.id}_wait.png`];
+      if (src) {
+        return `<img src="${src}" class="w-full h-full object-contain drop-shadow-lg"/>`;
+      }
+      return `<svg viewBox="0 0 90 90" class="w-full h-full">
+        <circle cx="45" cy="50" r="28" fill="${mon.color}" stroke="#0f172a" stroke-width="2.5"/>
+        <circle cx="36" cy="46" r="4" fill="#ffffff"/><circle cx="54" cy="46" r="4" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    function getMaterialGraphic(id, sizePx = 36) {
+      const m = MAT_MAP[id];
+      if (!m) return '';
+      if (assets.mat[id]) {
+        return `<img src="${assets.mat[id]}" style="width:${sizePx}px;height:${sizePx}px" class="object-contain inline-block drop-shadow"/>`;
+      }
+      return `<span style="font-size:${Math.round(sizePx * 0.85)}px;line-height:1" class="inline-block">${m.icon}</span>`;
+    }
+
+    function getCauldronGraphic(lv) {
+      if (assets.pot[lv]) {
+        return `<img src="${assets.pot[lv]}" class="w-full h-full object-contain drop-shadow-2xl"/>`;
+      }
+      const rimColors = ['#64748b', '#d97706', '#facc15', '#f472b6'];
+      const liquidColors = ['#a855f7', '#6366f1', '#ec4899', '#38bdf8'];
+      const idx = Math.max(0, Math.min(3, lv - 1));
+      return `<svg viewBox="0 0 100 100" class="w-full h-full">
+        <ellipse cx="50" cy="86" rx="26" ry="7" fill="#f97316"/>
+        <path d="M22 44 C18 76, 82 76, 78 44 Z" fill="#1e293b" stroke="${rimColors[idx]}" stroke-width="3.5"/>
+        <ellipse cx="50" cy="44" rx="28" ry="9" fill="${liquidColors[idx]}" stroke="${rimColors[idx]}" stroke-width="3"/>
+      </svg>`;
+    }
+
+    // =========================================================
+    // 5. EXCLUSIVE SCENE SWITCHER
+    // =========================================================
+    const ALL_SCENES = [
+      'scene-title',
+      'scene-story',
+      'scene-ending-narration',
+      'scene-day-hub',
+      'scene-day-town',
+      'scene-night-choice',
+      'scene-night-shop',
+      'scene-explore'
+    ];
+
+    function switchScene(targetSceneId) {
+      ALL_SCENES.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          if (id === targetSceneId) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      });
+    }
+
+    // =========================================================
+    // 6. STORY SCRIPT ENGINE
+    // =========================================================
+    const STORY_SCRIPTS = {
+      prologue: [
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_normal.png', speaker: 'めらん', text: 'ふぅーっ、レポート提出おわった！今日からアカデミーも夏休みだから、いっぱい寝るぞー！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_think.png', speaker: 'めらん', text: '……あ、そういえば休み明けに『回復薬開発の自由研究』の課題提出があったっけ。まあ、まだ30日もあるし明日から考えよっと。おやすみなさーい……' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', speaker: 'めらん', text: '（コンコン……）\n？ こんな夜更けにノックの音が聞こえたような？', onEnter: () => playTone('knock') },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_slime.png', rightSilhouette: true, rightScale: 0.5, speaker: '？？？', text: 'すみません……助けて下さい……' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'めらん', text: '！？ こんな時間にどうしたの……キャー！ス、スライム！？' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'スライム', text: '驚かせてごめんなさい。ボク、わるいスライムじゃないよ。怪我をしちゃってお薬が欲しくて……' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_normal.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'めらん', text: '悪い子じゃなさそうね。ちょっと待ってお薬出してあげる。' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_smile.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'めらん', text: 'ハイどうぞ。これを塗ればすぐ良くなるわ。', onEnter: () => playTone('heal') },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_smile.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'スライム', text: 'わーい、ありがとう！！めらんちゃん！これはほんのお礼の気持ち。' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'システム', text: '【200Gを手に入れた！】', onEnter: () => { state.gold = 200; playTone('coin'); } },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_normal.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'めらん', text: 'これからは気をつけるのよ。' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_normal.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'スライム', text: 'うん、ありがとう！森の皆にも薬局があるって教えておくね！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_slime.png', rightScale: 0.5, speaker: 'めらん', text: 'ちょ、、、まって、、、' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', speaker: 'スライム', text: 'じゃあね！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_trouble.png', speaker: 'めらん', text: 'え、、、どうしよう、、、課題もあるのに、なんだか大変なことになっちゃったかも……！？' }
+      ],
+      day7_shop: [
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_normal.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: 'おっ、めらんじゃねぇか。最近夜更かしでもしてんのか？少し目の下にクマができてるぞ' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_trouble.png', right: 'stand_oyaji.png', speaker: 'めらん', text: 'あはは、ちょっと夜に急患が多くて……' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_normal.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: 'なんだそりゃ、そういや森の奥にはあんまり近づくなよ' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_oyaji.png', speaker: 'めらん', text: 'え？どうしてですか？' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: '昨日、森の近くで遊んでた子供がモンスターに襲われかけたらしいんだよ。怪我はなかったみてぇだが、街の連中もピリピリし始めてる' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_think.png', right: 'stand_oyaji.png', speaker: 'めらん', text: '（森のモンスターが……？ みんな優しいのにどうして？）' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_normal.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: '夏休みだからって無茶すんなよ。' }
+      ],
+      day14_shop: [
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_think.png', right: 'stand_soldier.png', speaker: 'めらん', text: '（――物騒なお客さんがいる。）' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_soldier.png', speaker: '兵士', text: '森のモンスターを討伐することになったんだ、ポーションをあるだけ頼む。' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: 'へいへい、毎度あり。……だそうだ。物騒な話になってきたな' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_soldier.png', speaker: 'めらん', text: 'と、討伐隊！？ 本当に森へ攻め込むんですか！？' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_soldier.png', speaker: '兵士', text: 'ああ、街の安全のためだ。お嬢ちゃんも今のうちに薬の買いだめをしておいた方がいいぞ' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_trouble.png', right: 'stand_oyaji.png', speaker: 'めらん', text: 'どうしよう……討伐隊が出ちゃう。あの子たち、本当は悪いモンスターじゃないのに……！' },
+        { bg: 'bg_shop_day.jpg', left: 'stand_melan_trouble.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: '……お前さん、何か事情を知ってる顔だな。まあ深くは聞かねぇが、備えだけはしっかりしとけよ' }
+      ],
+      day21_harpy_in: [
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', speaker: 'めらん', text: '（バタンッ！！）\nきゃっ！だ、誰！？', onEnter: () => playTone('bang') },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_harpy_injured.png', speaker: 'ハーピー', text: 'ハァ、ハァ……ここが、スライムが言ってた薬局……？' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_harpy_injured.png', speaker: 'めらん', text: 'ハーピーさん！？ 傷だらけじゃない！一体なにがあったの！？' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', right: 'stand_harpy_injured.png', speaker: 'ハーピー', text: '偵察部隊に見つかって……仲間を逃がすために、私が囮になったの……' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_trouble.png', right: 'stand_harpy_injured.png', speaker: 'めらん', text: 'そんな……！今すぐ手当てするから、動かないで！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_think.png', right: 'stand_harpy_injured.png', speaker: 'めらん', text: '（傷が深すぎる……手持ちの薬じゃ全然足りない！特効薬を作るためには素材を大量に集めないと！）' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_normal.png', right: 'stand_harpy_injured.png', speaker: 'めらん', text: 'ハーピーさん、絶対に私が治すから！それまでお店は一時休業にして、素材を集めてくるね！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_normal.png', right: 'stand_harpy_injured.png', speaker: 'システム', text: '『特効薬』の素材が全て集まるまで夜の営業を休止します！' }
+      ],
+      day21_harpy_cured: [
+        { bg: 'DYNAMIC_TIME', left: 'stand_melan_smile.png', right: 'stand_harpy_normal.png', speaker: 'めらん', text: 'お待たせ、ハーピーさん！特効薬ができたわ！', onEnter: () => playTone('heal') },
+        { bg: 'DYNAMIC_TIME', left: 'stand_melan_smile.png', right: 'stand_harpy_normal.png', speaker: 'ハーピー', text: '……すごい。羽の痛みがすーっと消えていく……！ありがとう、めらん。命の恩人よ' },
+        { bg: 'DYNAMIC_TIME', left: 'stand_melan_smile.png', right: 'stand_harpy_normal.png', speaker: 'めらん', text: 'よかったぁ……！本当に無事でよかった' },
+        { bg: 'DYNAMIC_TIME', left: 'stand_melan_normal.png', right: 'stand_harpy_normal.png', speaker: 'ハーピー', text: 'この恩は絶対に忘れないわ。……さあ、無理は禁物よ。お店の営業も再開しないとね！' },
+        { bg: 'DYNAMIC_TIME', left: 'stand_melan_smile.png', right: 'stand_harpy_normal.png', speaker: 'システム', text: '【ハーピーが全快し、夜の営業が再開しました！】' }
+      ],
+      day30_morning_ok: [
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_trouble.png', speaker: 'めらん', text: 'ついに最終日……明日からアカデミーが始まっちゃう！' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_think.png', speaker: 'めらん', text: '私の夏休みの課題『万能薬』は、あと一歩のところで調合が安定しないのよね……' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_think.png', speaker: 'めらん', text: 'うーん、どうすればいいんだろう……！', transitionToNight: true },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_trouble.png', speaker: 'めらん', text: '（コンコン、コンコン！）\nごめんなさい、今日は忙しくて営業できないの――', onEnter: () => playTone('knock') },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', mid: 'stand_slime.png', midScale: 0.5, speaker: 'スライム', text: 'めらんちゃん、ぼくたちだよ！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', mid: 'stand_slime.png', midScale: 0.5, right: 'stand_harpy_normal.png', speaker: 'ハーピー', text: 'あなたが困っていると聞いて、森のみんなで駆けつけたわ！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_surprise.png', mid: 'stand_slime.png', midScale: 0.5, right: 'stand_harpy_normal.png', speaker: 'めらん', text: 'スライム！ハーピーさん！それに今までお薬をあげたみんなまで……どうしてここに！？' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_smile.png', mid: 'stand_slime.png', midScale: 0.5, right: 'stand_harpy_normal.png', speaker: 'スライム', text: 'めらんちゃんが作ろうとしてる万能薬。ボクたちにも手伝わさせて！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_smile.png', mid: 'stand_slime.png', midScale: 0.5, right: 'stand_harpy_normal.png', speaker: 'ハーピー', text: '私たちが集めた秘蔵の素材よ。恩返しをさせてちょうだい！' },
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_smile.png', mid: 'stand_slime.png', midScale: 0.5, right: 'stand_harpy_normal.png', speaker: 'めらん', text: 'みんな……！ありがとう！！これがあれば、絶対に最高のお薬が作れる！' }
+      ],
+      end_best: [
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_smile.png', speaker: 'めらん', text: 'できた……！『星の万能薬』の完成よ！！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_normal.png', right: 'stand_soldier.png', speaker: 'めらん', text: '待ってください、討伐隊のみなさん！森のモンスターたちは街を襲ったりしません！証拠に、これを見てください！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_normal.png', right: 'stand_soldier.png', speaker: '兵士', text: 'この薬は……！『星の万能薬』か！？' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_smile.png', right: 'stand_soldier.png', speaker: 'めらん', text: '森のモンスターたちが、素材を集めて一緒に作ってくれたお薬なんです！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_smile.png', right: 'stand_soldier.png', speaker: '兵士', text: 'なっ……モンスターたちが人間のために……！？ ハハハ、こりゃ参ったな！こんな良い奴らを討伐するわけにはいかん！' }
+      ],
+      end_normal: [
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_normal.png', speaker: 'めらん', text: 'ふぅ……なんとか『万能薬』が完成したわ！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_normal.png', right: 'stand_soldier.png', speaker: 'めらん', text: '待ってください、討伐隊のみなさん！森のモンスターたちは街を襲ったりしません！証拠に、これを見てください！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_normal.png', right: 'stand_soldier.png', speaker: '兵士', text: 'ん？『万能薬』じゃないか。これがどうした？' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_normal.png', right: 'stand_soldier.png', speaker: 'めらん', text: 'じつは森のモンスターたちが素材を集めて、一緒に作ってくれたお薬なんです！悪いモンスターなら、こんなことしません！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_normal.png', right: 'stand_soldier.png', speaker: '兵士', text: 'なるほど、そんなモンスターもいるのか……' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_surprise.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: '（タッタッタッ……）\nおーい、みんな待て待て！子供が襲われた話、どうやら嘘だったみたいだ。', onEnter: () => playTone('run') },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_surprise.png', right: 'stand_oyaji.png', speaker: 'オヤジ', text: '森の近くで転んで自分で怪我をしたのを『モンスターに襲われた』って嘘をついちまったらしい！まったく、人騒がせなガキだぜ' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_smile.png', right: 'stand_soldier.png', speaker: '兵士', text: 'なっ……なんだって！？ じゃあ、モンスターは何もしていなかったのか……！ はぁ、どうやら我々の早とちりだったようだな。よし、全員撤収だ！' }
+      ],
+      end_bad: [
+        { bg: 'bg_pharmacy_night.jpg', left: 'stand_melan_trouble.png', speaker: 'めらん', text: 'あわわ……調合が間に合わなくて、普通のポーションになっちゃった……！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_normal.png', right: 'stand_soldier.png', speaker: 'めらん', text: '待ってください、討伐隊のみなさん！森のモンスターたちは街を襲ったりしません！証拠に、これを見てください！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_trouble.png', right: 'stand_soldier.png', speaker: '兵士', text: '『ポーション』がどうした？' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_surprise.png', right: 'stand_soldier.png', speaker: 'めらん', text: 'えっと、その、これはモンスターたちと作った愛と友情の結晶で……って、ああっ！手が滑ったーー！！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_surprise.png', right: 'stand_soldier.png', speaker: '兵士', text: '（バシャァァァン！！）\nうわっ！？ な、なんだ冷たいぞ！？', onEnter: () => playTone('splash') },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_trouble.png', right: 'stand_soldier.png', speaker: 'めらん', text: 'ひゃあああ！ごめんなさいごめんなさい！お洗濯代は出しますからぁ！！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_trouble.png', right: 'stand_soldier.png', speaker: '兵士', text: 'おい、隊長がびしょ濡れだぞ！しかも薬草臭くて鎧がベタベタする！……ちっ、これじゃ行軍どころじゃないな！今日は一度引き上げるぞ、撤収だ！' },
+        { bg: 'bg_subjugation.jpg', left: 'stand_melan_surprise.png', speaker: 'めらん', text: 'えっ、あ、待って……行っちゃった……？' }
+      ],
+      end_superbad: [
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_trouble.png', right: 'stand_harpy_injured.png', speaker: 'めらん', text: 'ハーピーさん待たせてごめんね、もうちょっとだから辛抱してね……！' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_harpy_injured.png', speaker: 'ハーピー', text: '長居してごめん…でも、なんかよくなってきた。歩けそうだから歩いて帰るね。' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_surprise.png', right: 'stand_harpy_injured.png', speaker: 'めらん', text: 'え！ちょっとまって！' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_surprise.png', speaker: 'ハーピー', text: 'ありがとうね。めらんちゃん。（パタン……）' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_trouble.png', speaker: 'めらん', text: '…………本当に帰っちゃった……。え！もう明日で夏休み終わり！！' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_surprise.png', speaker: 'めらん', text: 'やばいよ！課題ができなかった！' },
+        { bg: 'bg_pharmacy_day.jpg', left: 'stand_melan_surprise.png', speaker: 'めらん', text: '誰か私をたすけて～～！！！' }
+      ]
+    };
+
+    const ENDING_NARRATION_LINES = {
+      best: [
+        '討伐隊は解散し、街と森のあいだに小さな交流が生まれた。',
+        'めらんの万能薬はアカデミーでも最高評価を獲得！',
+        '……そして夏休みが終わっても',
+        'めらんの薬局には優しいお客さんたちが訪れている。'
+      ],
+      normal: [
+        '討伐隊は解散し、なんとかモンスターたちとの対立は免れた。',
+        'めらんの万能薬はアカデミーぎりぎり及第点で通過。',
+        '……そして夏休みが終わっても',
+        'めらんの薬局にはこっそりお客さんたちが訪れている。'
+      ],
+      bad: [
+        '討伐隊を食い止めはしたが、モンスターたちは怯えて暮らす。',
+        'めらんのポーションはアカデミーで追試になり、今日も大忙し。',
+        '……そして夏休みが終わっても',
+        'めらんの薬局には傷ついたお客さんたちが訪れている。'
+      ],
+      superbad: [
+        '徒労に終わった夏休み。モンスターたちは今は何をしているやら。',
+        'めらんは課題を提出できず、アカデミーでおおめだま。',
+        '……そして夏休みが終わって',
+        'めらんの薬局は平穏な日常に戻った……。'
+      ]
+    };
+
+    let activeStoryLines = null;
+    let activeStoryIdx = 0;
+    let activeStoryCallback = null;
+    let storyTransitionLocked = false;
+
+    function playStorySequence(scriptKey, onComplete) {
+      const lines = STORY_SCRIPTS[scriptKey];
+      if (!lines) {
+        if (onComplete) onComplete();
+        return;
+      }
+      activeStoryLines = lines;
+      activeStoryIdx = 0;
+      activeStoryCallback = onComplete;
+      storyTransitionLocked = false;
+
+      if (scriptKey === 'day14_shop' || scriptKey === 'day21_harpy_in' || scriptKey === 'end_superbad') {
+        playBGM('crisis');
+      } else {
+        playBGM('story');
+      }
+
+      switchScene('scene-story');
+      renderCurrentStoryLine();
+    }
+
+    function renderCurrentStoryLine() {
+      if (!activeStoryLines) return;
+      const line = activeStoryLines[activeStoryIdx];
+      if (line.onEnter) line.onEnter();
+
+      const bgFile = line.bg === 'DYNAMIC_TIME'
+        ? (state.phase === 'night' ? 'bg_pharmacy_night.jpg' : 'bg_pharmacy_day.jpg')
+        : line.bg;
+      document.getElementById('story-bg-layer').innerHTML = getBgHTML(bgFile);
+      document.getElementById('story-stand-left').innerHTML = getStandeeHTML(line.left);
+
+      const midBox = document.getElementById('story-stand-mid');
+      if (line.mid) {
+        const mScale = line.midScale || 1.0;
+        const mSize = Math.round(470 * mScale);
+        midBox.style.width = `${mSize}px`;
+        midBox.style.height = `${mSize}px`;
+        midBox.innerHTML = getStandeeHTML(line.mid);
+      } else {
+        midBox.innerHTML = '';
+      }
+
+      const rightBox = document.getElementById('story-stand-right');
+      const rScale = line.rightScale || 1.0;
+      const rSize = Math.round(470 * rScale);
+      rightBox.style.width = `${rSize}px`;
+      rightBox.style.height = `${rSize}px`;
+      rightBox.innerHTML = getStandeeHTML(line.right, !!line.rightSilhouette);
+
+      const speakerBox = document.getElementById('story-speaker-box');
+      speakerBox.textContent = line.speaker;
+      if (line.speaker === 'システム') {
+        speakerBox.className = 'inline-block px-5 py-1 rounded-xl bg-slate-700 text-amber-200 font-black text-xl shadow';
+      } else {
+        speakerBox.className = 'inline-block px-5 py-1 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-black text-xl shadow';
+      }
+
+      document.getElementById('story-dialogue-text').textContent = line.text;
+      document.getElementById('story-progress-text').textContent = `${activeStoryIdx + 1} / ${activeStoryLines.length}`;
+    }
+
+    function advanceStoryLine() {
+      if (!activeStoryLines || storyTransitionLocked) return;
+      const currentLine = activeStoryLines[activeStoryIdx];
+      playTone('pop');
+
+      if (currentLine && currentLine.transitionToNight) {
+        storyTransitionLocked = true;
+        const fadeEl = document.getElementById('story-time-fade');
+        fadeEl.classList.remove('hidden');
+        requestAnimationFrame(() => { fadeEl.style.opacity = '1'; });
+
+        setTimeout(() => {
+          activeStoryIdx++;
+          renderCurrentStoryLine();
+          fadeEl.style.opacity = '0';
+          setTimeout(() => {
+            fadeEl.classList.add('hidden');
+            storyTransitionLocked = false;
+          }, 750);
+        }, 1200);
+        return;
+      }
+
+      activeStoryIdx++;
+      if (activeStoryIdx >= activeStoryLines.length) {
+        const cb = activeStoryCallback;
+        activeStoryLines = null;
+        activeStoryCallback = null;
+        if (cb) cb();
+      } else {
+        renderCurrentStoryLine();
+      }
+    }
+
+    // Line-by-line fade-in Ending Narration
+    let endingLineTimers = [];
+    let endingLinesDone = false;
+    let pendingEndingType = 'best';
+
+    function playFullscreenEndingNarration(endType) {
+      pendingEndingType = endType;
+      gallerySave.endings[endType] = true;
+      saveGalleryData(gallerySave);
+
+      const files = {
+        best: 'still_end_best.jpg',
+        normal: 'still_end_normal.jpg',
+        bad: 'still_end_bad.jpg',
+        superbad: 'still_end_superbad.jpg'
+      };
+
+      switchScene('scene-ending-narration');
+      const bgEl = document.getElementById('ending-narr-bg');
+      const curtain = document.getElementById('ending-black-curtain');
+      const linesBox = document.getElementById('ending-narr-lines-box');
+      const nextHint = document.getElementById('ending-narr-next');
+
+      endingLineTimers.forEach(t => clearTimeout(t));
+      endingLineTimers = [];
+
+      curtain.style.opacity = '1';
+      bgEl.style.opacity = '0';
+      nextHint.classList.add('hidden');
+      endingLinesDone = false;
+
+      const lines = ENDING_NARRATION_LINES[endType];
+      linesBox.innerHTML = lines.map((txt, i) =>
+        `<div id="end-line-${i}" class="ending-narration-line text-[29px] font-bold tracking-wider">${txt}</div>`
+      ).join('');
+
+      const f = files[endType];
+      if (assets.still[f]) {
+        bgEl.innerHTML = `<img src="${assets.still[f]}" class="w-full h-full object-cover"/>`;
+      } else {
+        bgEl.innerHTML = getBgHTML('bg_subjugation.jpg');
+      }
+
+      endingLineTimers.push(setTimeout(() => {
+        curtain.style.opacity = '0';
+        bgEl.style.opacity = '1';
+
+        lines.forEach((_, idx) => {
+          endingLineTimers.push(setTimeout(() => {
+            const el = document.getElementById(`end-line-${idx}`);
+            if (el) el.classList.add('visible');
+            if (idx === lines.length - 1) {
+              endingLineTimers.push(setTimeout(() => {
+                endingLinesDone = true;
+                nextHint.classList.remove('hidden');
+              }, 850));
+            }
+          }, 800 + idx * 1350));
+        });
+      }, 650));
+    }
+
+    function handleEndingNarrationClick() {
+      if (!endingLinesDone) {
+        endingLineTimers.forEach(t => clearTimeout(t));
+        endingLineTimers = [];
+        document.querySelectorAll('.ending-narration-line').forEach(el => el.classList.add('visible'));
+        endingLinesDone = true;
+        document.getElementById('ending-narr-next').classList.remove('hidden');
+        return;
+      }
+      playTone('great');
+      showFinalEndingResultModal(pendingEndingType);
+    }
+
+    // =========================================================
+    // 7. CORE GAME STATE & PERSISTENT GALLERY
+    // =========================================================
+    const GALLERY_STORAGE_KEY = 'melan_pharmacy_gallery_v3';
+
+    function loadGallerySave() {
+      try {
+        const raw = localStorage.getItem(GALLERY_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { endings: {}, twoShots: {}, serveCounts: {} };
+    }
+
+    function saveGalleryData(data) {
+      try {
+        localStorage.setItem(GALLERY_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    const gallerySave = loadGallerySave();
+
+    const state = {
+      day: 1,
+      maxDays: 30,
+      phase: 'day',
+      gold: 0,
+      shelfLv: 1,
+      cauldronLv: 1,
+      hasCharm: false,
+      hasFeather: false,
+      inventory: {
+        blue_drop: 4,
+        herb: 3,
+        fire_grass: 2
+      },
+      discovered: {
+        blue_drop: true,
+        herb: true,
+        fire_grass: true
+      },
+      encounteredMonsters: {},
+
+      seenDay7Event: false,
+      seenDay14Event: false,
+      harpyStatus: 'none',
+      exploreGoldUnlocked: false,
+
+      nightRunning: false,
+      timeLeft: 30.0,
+      timerHandle: null,
+      queue: [],
+      cauldronSlots: [],
+      nightServed: 0,
+      nightGold: 0,
+      totalServedAllDays: 0,
+      newlyUnlockedTonight: [],
+      melanPose: 'wait',
+
+      expOrigin: 'day',
+      expNodeIdx: 0,
+      expBag: {},
+      expBagGold: 0,
+      recentLootIds: {},
+      expEnded: false,
+      expGoalReached: false,
+      explTempStars: 0,
+      featherActive: false,
+      isSpinning: false,
+      rouletteAngle: 0
+    };
+
+    function getMaxCap() {
+      return SHELF_TIERS[state.shelfLv - 1].cap;
+    }
+
+    function getTotalStock() {
+      return Object.values(state.inventory).reduce((sum, n) => sum + (n || 0), 0);
+    }
+
+    function getCauldronTier() {
+      return CAULDRON_TIERS[state.cauldronLv - 1];
+    }
+
+    function addMaterial(id, qty = 1) {
+      if (qty <= 0) return;
+      state.inventory[id] = (state.inventory[id] || 0) + qty;
+      state.discovered[id] = true;
+    }
+
+    function renderBottomMaterialBar(containerId, clickableNight = false) {
+      const bar = document.getElementById(containerId);
+      if (!bar) return;
+
+      bar.innerHTML = MATERIALS.map(m => {
+        const disc = state.discovered[m.id];
+        if (!disc) {
+          return `
+            <div class="bg-[#111322]/90 border-2 border-slate-800 rounded-xl p-1 flex flex-col items-center justify-center text-center opacity-55 h-[72px]">
+              <span class="text-xl font-black text-slate-500">？</span>
+            </div>
+          `;
+        }
+
+        const owned = state.inventory[m.id] || 0;
+        const usedInSlots = clickableNight ? state.cauldronSlots.filter(id => id === m.id).length : 0;
+        const avail = owned - usedInSlots;
+        const canClick = clickableNight && state.nightRunning && avail > 0;
+
+        if (clickableNight) {
+          return `
+            <button onclick="clickBottomMaterial('${m.id}')" ${!canClick ? 'disabled' : ''}
+              class="bg-[#111322] hover:bg-slate-800 disabled:opacity-45 active:scale-95 transition border-2 border-slate-700 hover:border-amber-300 rounded-xl px-1.5 py-1 flex items-center justify-center gap-1 h-[72px] shadow">
+              ${getMaterialGraphic(m.id, 38)}
+              <span class="text-xl font-black text-emerald-300 leading-none">×${avail}</span>
+            </button>
+          `;
+        }
+
+        return `
+          <div class="bg-[#111322]/95 border-2 border-slate-700 rounded-xl px-1.5 py-1 flex items-center justify-center gap-1 h-[72px] shadow">
+            ${getMaterialGraphic(m.id, 38)}
+            <span class="text-xl font-black text-emerald-300 leading-none">×${avail}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAllBottomBars() {
+      renderBottomMaterialBar('day-bottom-bar', false);
+      renderBottomMaterialBar('shop-bottom-bar', false);
+      renderBottomMaterialBar('night-choice-bottom-bar', false);
+      renderBottomMaterialBar('night-bottom-bar', true);
+    }
+
+    // =========================================================
+    // 8. START FLOW & DAYTIME HUB
+    // =========================================================
+    function startNewGameWithPrologue() {
+      initAudio();
+      playTone('great');
+      state.gold = 0;
+      playStorySequence('prologue', () => {
+        enterDayHub();
+      });
+    }
+
+    function renderMelanDayActor() {
+      const dayEl = document.getElementById('melan-day-actor');
+      const nightChoiceEl = document.getElementById('melan-night-choice-actor');
+      const pose = state.harpyStatus === 'injured' ? 'stand_melan_trouble.png' : 'stand_melan_think.png';
+      if (dayEl) dayEl.innerHTML = getStandeeHTML(pose);
+      if (nightChoiceEl) nightChoiceEl.innerHTML = getStandeeHTML(pose);
+    }
+
+    function refreshHarpyQuestUI() {
+      const isInjured = state.harpyStatus === 'injured';
+      const dayBox = document.getElementById('harpy-quest-box');
+      const nightBox = document.getElementById('night-harpy-quest-box');
+
+      if (!isInjured) {
+        dayBox.classList.add('hidden');
+        nightBox.classList.add('hidden');
+        return;
+      }
+
+      dayBox.classList.remove('hidden');
+      nightBox.classList.remove('hidden');
+
+      let allOk = true;
+      const reqHtml = Object.entries(HARPY_CURE_REQ).map(([id, need]) => {
+        const m = MAT_MAP[id];
+        const owned = state.inventory[id] || 0;
+        const ok = owned >= need;
+        if (!ok) allOk = false;
+        return `
+          <div class="px-2.5 py-1 rounded-xl text-sm font-black border-2 flex items-center justify-between gap-1 ${
+            ok ? 'bg-emerald-950/90 border-emerald-400 text-emerald-200' : 'bg-slate-900 border-rose-400/80 text-rose-200'
+          }">
+            <div class="flex items-center gap-1 min-w-0">
+              ${getMaterialGraphic(id, 22)}
+              <span class="truncate">${m.name}</span>
+            </div>
+            <span class="shrink-0">${owned}/${need}</span>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('harpy-req-list').innerHTML = reqHtml;
+      document.getElementById('night-harpy-req-list').innerHTML = reqHtml;
+      document.getElementById('btn-cure-harpy').disabled = !allOk;
+      document.getElementById('btn-night-cure-harpy').disabled = !allOk;
+    }
+
+    function cureHarpyNow() {
+      if (state.harpyStatus !== 'injured') return;
+      for (const [id, need] of Object.entries(HARPY_CURE_REQ)) {
+        if ((state.inventory[id] || 0) < need) return;
+      }
+      for (const [id, need] of Object.entries(HARPY_CURE_REQ)) {
+        state.inventory[id] -= need;
+      }
+
+      state.harpyStatus = 'cured';
+      gallerySave.twoShots['harpy'] = true;
+      saveGalleryData(gallerySave);
+
+      playStorySequence('day21_harpy_cured', () => {
+        if (state.phase === 'day') enterDayHub();
+        else openNightDecisionScreen();
+      });
+    }
+
+    function refreshStatusPanels() {
+      document.getElementById('day-status-days').textContent = `${state.day}日目 / ${state.maxDays}日`;
+      document.getElementById('day-status-gold').textContent = `${state.gold.toLocaleString()}G`;
+      document.getElementById('day-status-shelf-lv').textContent = state.shelfLv;
+      document.getElementById('day-status-stock').textContent = `${getTotalStock()} / ${getMaxCap()}`;
+
+      document.getElementById('night-status-days').textContent = `${state.day}日目 / ${state.maxDays}日`;
+      document.getElementById('night-status-gold').textContent = `${state.gold.toLocaleString()}G`;
+      document.getElementById('night-status-shelf-lv').textContent = state.shelfLv;
+      document.getElementById('night-status-stock').textContent = `${getTotalStock()} / ${getMaxCap()}`;
+    }
+
+    function enterDayHub() {
+      state.phase = 'day';
+
+      if (state.day >= state.maxDays) {
+        if (state.harpyStatus === 'injured') {
+          playStorySequence('end_superbad', () => playFullscreenEndingNarration('superbad'));
+          return;
+        }
+        playStorySequence('day30_morning_ok', () => {
+          const served = state.totalServedAllDays;
+          let endType = 'bad';
+          if (served >= 100) endType = 'best';
+          else if (served >= 50) endType = 'normal';
+
+          playStorySequence(`end_${endType}`, () => playFullscreenEndingNarration(endType));
+        });
+        return;
+      }
+
+      playBGM(state.harpyStatus === 'injured' ? 'crisis' : 'day');
+      switchScene('scene-day-hub');
+      renderAllBackgrounds();
+      renderMelanDayActor();
+      refreshHarpyQuestUI();
+      refreshStatusPanels();
+      renderBottomMaterialBar('day-bottom-bar', false);
+
+      const bubble = document.getElementById('day-bubble-text');
+      bubble.textContent = state.harpyStatus === 'injured'
+        ? '特効薬の素材を集めなきゃ！'
+        : '今日はどうしようかな…？';
+    }
+
+    // =========================================================
+    // 9. DAYTIME TOWN MARKET
+    // =========================================================
+    function openTownMarket() {
+      playTone('pop');
+      state.phase = 'day';
+
+      const proceedToShop = () => {
+        playBGM(state.harpyStatus === 'injured' ? 'crisis' : 'day');
+        switchScene('scene-day-town');
+        renderAllBackgrounds();
+        renderShopkeeper();
+        renderTownMarket();
+        renderBottomMaterialBar('shop-bottom-bar', false);
+      };
+
+      if (state.day >= 7 && !state.seenDay7Event) {
+        state.seenDay7Event = true;
+        playStorySequence('day7_shop', proceedToShop);
+        return;
+      }
+
+      if (state.day >= 14 && !state.seenDay14Event) {
+        state.seenDay14Event = true;
+        playStorySequence('day14_shop', proceedToShop);
+        return;
+      }
+
+      proceedToShop();
+    }
+
+    function leaveTownMarket() {
+      playTone('pop');
+      if (state.day === 21 && state.harpyStatus === 'none') {
+        state.harpyStatus = 'injured';
+        state.exploreGoldUnlocked = true;
+        playStorySequence('day21_harpy_in', () => openNightDecisionScreen());
+        return;
+      }
+      openNightDecisionScreen();
+    }
+
+    function renderShopkeeper() {
+      const el = document.getElementById('shopkeeper-actor');
+      if (el) el.innerHTML = getStandeeHTML('stand_oyaji.png');
+    }
+
+    function renderTownMarket() {
+      const freeSlots = getMaxCap() - getTotalStock();
+      document.getElementById('shop-gold-text').textContent = `${state.gold.toLocaleString()}G`;
+      document.getElementById('town-free-slots').textContent = freeSlots;
+
+      const sellableMaterials = MATERIALS.filter(m => m.buyPrice !== null);
+      document.getElementById('town-materials-grid').innerHTML = sellableMaterials.map(m => {
+        const canBuy = state.gold >= m.buyPrice && freeSlots > 0;
+        return `
+          <div class="bg-[#181b2e] border-2 border-slate-700 rounded-2xl p-2 flex flex-col items-center justify-between gap-1.5">
+            <div class="my-auto">${getMaterialGraphic(m.id, 46)}</div>
+            <button onclick="buyTownMaterial('${m.id}')" ${!canBuy ? 'disabled' : ''}
+              class="w-full py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-lg transition active:scale-95 shadow">
+              ${m.buyPrice}G
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('town-support-list').innerHTML = `
+        <div class="bg-[#181b2e] border-2 border-slate-700 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-black text-emerald-300 truncate">幸運の四つ葉お守り</div>
+            <div class="text-[11px] text-slate-300 font-bold mb-1.5">ドクロ1つを星に変化</div>
+            ${state.hasCharm ? `
+              <div class="w-full py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 text-center text-xs font-black">所持中</div>
+            ` : `
+              <button onclick="buyTownSupport('charm')" ${state.gold < 150 ? 'disabled' : ''}
+                class="w-full py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-base">
+                150G
+              </button>
+            `}
+          </div>
+          <div class="w-12 h-12 shrink-0 flex items-center justify-center text-3xl">
+            ${assets.item['item_charm.png'] ? `<img src="${assets.item['item_charm.png']}" class="w-full h-full object-contain"/>` : '🍀'}
+          </div>
+        </div>
+
+        <div class="bg-[#181b2e] border-2 border-slate-700 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+          <div class="flex-1 min-w-0">
+            <div class="text-sm font-black text-amber-300 truncate">安全帰還の羽根</div>
+            <div class="text-[11px] text-slate-300 font-bold mb-1.5">ドクロ全ロストを1回無効化</div>
+            ${state.hasFeather ? `
+              <div class="w-full py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/50 text-center text-xs font-black">所持中</div>
+            ` : `
+              <button onclick="buyTownSupport('feather')" ${state.gold < 650 ? 'disabled' : ''}
+                class="w-full py-1 rounded-lg bg-amber-500 hover:bg-amber-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-base">
+                650G
+              </button>
+            `}
+          </div>
+          <div class="w-12 h-12 shrink-0 flex items-center justify-center text-3xl">
+            ${assets.item['item_feather.png'] ? `<img src="${assets.item['item_feather.png']}" class="w-full h-full object-contain"/>` : '🪶'}
+          </div>
+        </div>
+      `;
+
+      const nextShelf = SHELF_TIERS[state.shelfLv] || null;
+      const nextCauldron = CAULDRON_TIERS[state.cauldronLv] || null;
+      const shelfIconHtml = assets.item['shelf_upgrade.png']
+        ? `<img src="${assets.item['shelf_upgrade.png']}" class="w-24 h-24 object-contain"/>`
+        : `<span class="text-6xl">📦</span>`;
+
+      document.getElementById('town-upgrades-list').innerHTML = `
+        <div class="flex-1 bg-[#181b2e] border-2 border-emerald-400/40 rounded-2xl p-3 flex flex-col items-center justify-between text-center">
+          <div class="w-full text-left">
+            <div class="text-base font-black text-emerald-200">保管棚 Lv.${state.shelfLv}${nextShelf ? ` → Lv.${nextShelf.lv}` : ''}</div>
+            <div class="text-xs text-slate-300 font-bold">容量：${getMaxCap()}個${nextShelf ? ` → ${nextShelf.cap}個` : ''}</div>
+          </div>
+          <div class="my-1 flex items-center justify-center">${shelfIconHtml}</div>
+          ${nextShelf ? `
+            <button onclick="upgradeTownShelf()" ${state.gold < nextShelf.cost ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xl">
+              ${nextShelf.cost}G
+            </button>
+          ` : `<div class="w-full py-1.5 text-base font-black text-emerald-400">MAX</div>`}
+        </div>
+
+        <div class="flex-1 bg-[#181b2e] border-2 border-purple-400/40 rounded-2xl p-3 flex flex-col items-center justify-between text-center">
+          <div class="w-full text-left">
+            <div class="text-base font-black text-purple-200">大鍋 Lv.${state.cauldronLv}${nextCauldron ? ` → Lv.${nextCauldron.lv}` : ''}</div>
+            <div class="text-xs text-slate-300 font-bold">素材節約：${getCauldronTier().label}${nextCauldron ? ` → ${nextCauldron.label}` : ''}</div>
+          </div>
+          <div class="w-24 h-24 my-1 flex items-center justify-center">${getCauldronGraphic(state.cauldronLv)}</div>
+          ${nextCauldron ? `
+            <button onclick="upgradeTownCauldron()" ${state.gold < nextCauldron.cost ? 'disabled' : ''}
+              class="w-full py-2 rounded-xl bg-purple-500 hover:bg-purple-400 disabled:bg-slate-800 disabled:text-slate-500 text-white font-black text-xl">
+              ${nextCauldron.cost}G
+            </button>
+          ` : `<div class="w-full py-1.5 text-base font-black text-purple-400">MAX</div>`}
+        </div>
+      `;
+    }
+
+    function buyTownMaterial(id) {
+      const m = MAT_MAP[id];
+      if (!m || m.buyPrice === null || state.gold < m.buyPrice || getTotalStock() >= getMaxCap()) return;
+      playTone('coin');
+      state.gold -= m.buyPrice;
+      addMaterial(id, 1);
+      renderTownMarket();
+      renderBottomMaterialBar('shop-bottom-bar', false);
+    }
+
+    function upgradeTownShelf() {
+      const next = SHELF_TIERS[state.shelfLv];
+      if (!next || state.gold < next.cost) return;
+      playTone('great');
+      state.gold -= next.cost;
+      state.shelfLv = next.lv;
+      renderTownMarket();
+    }
+
+    function upgradeTownCauldron() {
+      const next = CAULDRON_TIERS[state.cauldronLv];
+      if (!next || state.gold < next.cost) return;
+      playTone('great');
+      state.gold -= next.cost;
+      state.cauldronLv = next.lv;
+      renderTownMarket();
+    }
+
+    function buyTownSupport(type) {
+      if (type === 'charm' && !state.hasCharm && state.gold >= 150) {
+        playTone('coin'); state.gold -= 150; state.hasCharm = true;
+      } else if (type === 'feather' && !state.hasFeather && state.gold >= 650) {
+        playTone('coin'); state.gold -= 650; state.hasFeather = true;
+      }
+      renderTownMarket();
+    }
+
+    // =========================================================
+    // 10. NIGHT CHOICE & NIGHT SHOPPING RUSH
+    // =========================================================
+    function openNightDecisionScreen() {
+      playTone('pop');
+      state.phase = 'night';
+      state.nightRunning = false;
+
+      playBGM(state.harpyStatus === 'injured' ? 'crisis' : 'day');
+      switchScene('scene-night-choice');
+      renderAllBackgrounds();
+      renderMelanDayActor();
+      refreshHarpyQuestUI();
+      refreshStatusPanels();
+      renderBottomMaterialBar('night-choice-bottom-bar', false);
+
+      const btnShop = document.getElementById('btn-open-night-shop');
+      const btnShopTitle = document.getElementById('btn-open-night-shop-title');
+      const btnExpTitle = document.getElementById('btn-night-explore-title');
+      const bubble = document.getElementById('night-choice-bubble');
+
+      if (state.harpyStatus === 'injured') {
+        btnShop.disabled = true;
+        btnShopTitle.textContent = '営業休止中';
+        btnExpTitle.textContent = '夜の森へ素材集め';
+        bubble.textContent = '特効薬の素材を集めなきゃ！';
+      } else {
+        btnShop.disabled = false;
+        btnShopTitle.textContent = '営業を始める';
+        btnExpTitle.textContent = '休業して探索';
+        bubble.textContent = '今夜はどうしようかな…？';
+      }
+    }
+
+    function pickWeightedMonster(excludeIds = []) {
+      const d = state.day;
+      const wTier1 = Math.max(15, 75 - d * 2);
+      const wTier2 = d >= 3 ? Math.min(55, 18 + d * 1.5) : 0;
+      const wTier3 = d >= 10 ? Math.min(40, 8 + (d - 9) * 1.6) : 0;
+      const baseHorse = Math.min(18, 5 + d * 0.45);
+      const wHorse = d <= 15 ? baseHorse * 0.5 : baseHorse;
+
+      const weightedPool = [];
+      MONSTERS.forEach(m => {
+        if (excludeIds.includes(m.id)) return;
+        let w = 0;
+        if (m.tier === 1) w = wTier1 / 3;
+        else if (m.tier === 2) w = wTier2 / 4;
+        else if (m.tier === 3) w = wTier3 / 2;
+        else if (m.tier === 4) w = wHorse;
+        if (w > 0) weightedPool.push({ mon: m, weight: w });
+      });
+
+      const totalW = weightedPool.reduce((s, item) => s + item.weight, 0);
+      let r = Math.random() * totalW;
+      for (const item of weightedPool) {
+        r -= item.weight;
+        if (r <= 0) return item.mon;
+      }
+      return weightedPool[0].mon;
+    }
+
+    function fillCustomerQueue() {
+      while (state.queue.length < 3) {
+        const currentIds = state.queue.map(m => m.id);
+        const nextMon = pickWeightedMonster(currentIds);
+        state.queue.push(nextMon);
+        state.encounteredMonsters[nextMon.id] = true;
+      }
+    }
+
+    function updateCauldronVisual() {
+      const el = document.getElementById('cauldron-night-actor');
+      if (el) el.innerHTML = getCauldronGraphic(state.cauldronLv);
+    }
+
+    function enterNightShopWithStartCue() {
+      if (state.harpyStatus === 'injured') return;
+      playTone('great');
+      playBGM('night_shop');
+      state.phase = 'night';
+      state.nightRunning = false;
+      state.timeLeft = 30.0;
+      state.nightServed = 0;
+      state.nightGold = 0;
+      state.newlyUnlockedTonight = [];
+      state.cauldronSlots = [];
+      state.queue = [];
+      document.getElementById('leaving-customers-layer').innerHTML = '';
+      fillCustomerQueue();
+
+      switchScene('scene-night-shop');
+      renderAllBackgrounds();
+      updateCauldronVisual();
+      setMelanActorPose('wait');
+      renderCustomerQueue();
+      renderCauldronSlots();
+      renderBottomMaterialBar('night-bottom-bar', true);
+      updateNightCounters();
+
+      document.getElementById('night-timer-text').textContent = '30.0';
+
+      const cue = document.getElementById('night-start-cue');
+      cue.classList.remove('hidden');
+
+      setTimeout(() => {
+        cue.classList.add('hidden');
+        beginNightRush();
+      }, 1150);
+    }
+
+    function beginNightRush() {
+      state.nightRunning = true;
+      renderBottomMaterialBar('night-bottom-bar', true);
+
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      state.timerHandle = setInterval(() => {
+        state.timeLeft = Math.max(0, state.timeLeft - 0.1);
+        const timerEl = document.getElementById('night-timer-text');
+        timerEl.textContent = state.timeLeft.toFixed(1);
+
+        if (state.timeLeft <= 8.0) {
+          timerEl.classList.add('text-rose-400', 'animate-pulse');
+        } else {
+          timerEl.classList.remove('text-rose-400', 'animate-pulse');
+        }
+
+        if (state.timeLeft <= 0) {
+          finishNightPhase();
+        }
+      }, 100);
+    }
+
+    function setMelanActorPose(pose) {
+      state.melanPose = pose;
+      const el = document.getElementById('melan-night-actor');
+      el.innerHTML = getMiniMelanHTML(pose);
+      if (pose === 'brew') {
+        el.style.left = '875px';
+        el.style.bottom = '115px';
+      } else {
+        el.style.left = '725px';
+        el.style.bottom = '95px';
+      }
+    }
+
+    function spawnLeavingCustomer(mon, mood = 'happy') {
+      const layer = document.getElementById('leaving-customers-layer');
+      if (!layer) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `absolute w-[192px] h-[192px] flex flex-col items-center justify-end ${mood === 'angry' ? 'anim-door-angry' : 'anim-door-exit'} pointer-events-none`;
+      wrapper.innerHTML = `
+        <div class="relative w-full h-full flex items-end justify-center">
+          ${getMiniMonsterHTML(mon, mood)}
+          <div class="absolute -right-1 top-[18%] px-2.5 py-0.5 rounded-full text-sm font-black shadow-lg ${
+            mood === 'angry' ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-900 border border-amber-400'
+          }">
+            ${mood === 'angry' ? '💢' : '📜'}
+          </div>
+        </div>
+      `;
+      layer.appendChild(wrapper);
+      setTimeout(() => {
+        if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+      }, 1150);
+    }
+
+    function renderCustomerQueue() {
+      for (let i = 0; i < 3; i++) {
+        const slotEl = document.getElementById(`queue-slot-${i}`);
+        const mon = state.queue[i];
+        if (!mon) { slotEl.innerHTML = ''; continue; }
+
+        const vipTag = mon.tier === 4
+          ? `<span class="px-2 py-0.5 bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-black text-xs rounded-full shadow mb-1">★超VIP</span>`
+          : (mon.tier === 3 ? `<span class="px-2 py-0.5 bg-purple-600 text-white font-black text-xs rounded-full shadow mb-1">VIP</span>` : '');
+
+        slotEl.innerHTML = `${vipTag}<div class="w-full h-full flex items-end justify-center">${getMiniMonsterHTML(mon, 'wait')}</div>`;
+      }
+
+      const front = state.queue[0];
+      if (!front) return;
+
+      const tierBadge = document.getElementById('order-tier-badge');
+      if (front.tier === 1) { tierBadge.textContent = '常連'; tierBadge.className = 'text-sm font-black px-3 py-0.5 rounded-lg bg-sky-500 text-slate-950 shrink-0'; }
+      else if (front.tier === 2) { tierBadge.textContent = '中級'; tierBadge.className = 'text-sm font-black px-3 py-0.5 rounded-lg bg-amber-500 text-slate-950 shrink-0'; }
+      else if (front.tier === 3) { tierBadge.textContent = 'VIP'; tierBadge.className = 'text-sm font-black px-3 py-0.5 rounded-lg bg-purple-500 text-white shrink-0'; }
+      else { tierBadge.textContent = '★超VIP'; tierBadge.className = 'text-sm font-black px-3 py-0.5 rounded-lg bg-gradient-to-r from-amber-500 to-pink-600 text-white shrink-0'; }
+
+      const cnt = gallerySave.serveCounts[front.id] || 0;
+      document.getElementById('order-name').textContent = front.name;
+      document.getElementById('order-price').textContent = `+${front.reward.toLocaleString()}G`;
+      document.getElementById('order-rx-title').textContent = `処方箋：${front.rx}`;
+      document.getElementById('order-serve-count').textContent = cnt >= 10 ? '2ショット済' : `仲良し ${cnt}/10`;
+
+      const counts = {};
+      front.req.forEach(id => counts[id] = (counts[id] || 0) + 1);
+
+      document.getElementById('order-req-badges').innerHTML = Object.entries(counts).map(([id, reqCnt]) => {
+        const m = MAT_MAP[id];
+        const disc = state.discovered[id];
+        const owned = state.inventory[id] || 0;
+        const ok = owned >= reqCnt;
+        return `
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border-2 text-base font-black ${
+            ok ? 'bg-emerald-950/90 border-emerald-400 text-emerald-200' : 'bg-rose-950/90 border-rose-400 text-rose-200'
+          }">
+            ${disc ? getMaterialGraphic(id, 26) : '<span>❓</span>'}
+            <span>${disc ? m.name : '？'}×${reqCnt}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function clickBottomMaterial(id) {
+      if (state.phase !== 'night' || !state.nightRunning) return;
+      if (state.cauldronSlots.length >= 3) {
+        playTone('penalty');
+        triggerNightToast('最大3個までです！', 'bg-rose-600 text-white border-rose-200');
+        return;
+      }
+      const used = state.cauldronSlots.filter(x => x === id).length;
+      if ((state.inventory[id] || 0) - used <= 0) return;
+
+      playTone('pop');
+      state.cauldronSlots.push(id);
+      setMelanActorPose('brew');
+      renderCauldronSlots();
+      renderBottomMaterialBar('night-bottom-bar', true);
+    }
+
+    function removeMixSlot(idx) {
+      if (!state.nightRunning) return;
+      if (idx < state.cauldronSlots.length) {
+        playTone('pop');
+        state.cauldronSlots.splice(idx, 1);
+        if (state.cauldronSlots.length === 0) setMelanActorPose('wait');
+        renderCauldronSlots();
+        renderBottomMaterialBar('night-bottom-bar', true);
+      }
+    }
+
+    function clearCauldron() {
+      if (!state.nightRunning) return;
+      playTone('pop');
+      state.cauldronSlots = [];
+      setMelanActorPose('wait');
+      renderCauldronSlots();
+      renderBottomMaterialBar('night-bottom-bar', true);
+    }
+
+    function renderCauldronSlots() {
+      for (let i = 0; i < 3; i++) {
+        const el = document.getElementById(`mix-slot-${i}`);
+        const id = state.cauldronSlots[i];
+        if (id) {
+          const m = MAT_MAP[id];
+          el.className = 'h-[82px] rounded-2xl bg-purple-950/90 border-2 border-purple-400 flex flex-col items-center justify-center cursor-pointer hover:bg-purple-900 transition p-1';
+          el.innerHTML = `${getMaterialGraphic(id, 38)}<span class="text-xs font-black text-purple-100 truncate w-full text-center mt-0.5">${m.name}</span>`;
+        } else {
+          el.className = 'h-[82px] rounded-2xl bg-[#0b0d14] border-2 border-dashed border-slate-500 flex flex-col items-center justify-center cursor-pointer hover:border-purple-300 transition';
+          el.innerHTML = `<span class="text-sm text-slate-400 font-extrabold">${i + 1}つ目</span>`;
+        }
+      }
+    }
+
+    // Refuse Customer: Immediate next customer without 0.5s input lock
+    function refuseFrontCustomer() {
+      if (state.phase !== 'night' || !state.nightRunning || state.queue.length === 0) return;
+      playTone('penalty');
+
+      state.timeLeft = Math.max(0, state.timeLeft - 0.5);
+      document.getElementById('night-timer-text').textContent = state.timeLeft.toFixed(1);
+
+      const refused = state.queue.shift();
+      spawnLeavingCustomer(refused, 'angry');
+      fillCustomerQueue();
+
+      state.cauldronSlots = [];
+      setMelanActorPose('wait');
+      renderCauldronSlots();
+      renderCustomerQueue();
+      renderBottomMaterialBar('night-bottom-bar', true);
+      triggerNightToast(`-0.5秒`, 'bg-slate-900 text-rose-300 border-rose-400');
+
+      if (state.timeLeft <= 0) finishNightPhase();
+    }
+
+    function serveBrewedPotion() {
+      if (state.phase !== 'night' || !state.nightRunning || state.queue.length === 0) return;
+      if (state.cauldronSlots.length === 0) {
+        playTone('penalty');
+        triggerNightToast('素材を入れてから渡そう！', 'bg-amber-600 text-white border-amber-200');
+        return;
+      }
+
+      const front = state.queue[0];
+      const reqSorted = [...front.req].sort();
+      const mixSorted = [...state.cauldronSlots].sort();
+      const isCorrect = reqSorted.length === mixSorted.length && reqSorted.every((v, idx) => v === mixSorted[idx]);
+
+      if (!isCorrect) {
+        playTone('penalty');
+        mixSorted.forEach(id => { state.inventory[id] = Math.max(0, (state.inventory[id] || 0) - 1); });
+        state.cauldronSlots = [];
+        state.timeLeft = Math.max(0, state.timeLeft - 5.0);
+        document.getElementById('night-timer-text').textContent = state.timeLeft.toFixed(1);
+
+        const angryMon = state.queue.shift();
+        spawnLeavingCustomer(angryMon, 'angry');
+        fillCustomerQueue();
+
+        triggerNightToast(`調合ミス！ -5秒`, 'bg-rose-600 text-white border-rose-200');
+        setMelanActorPose('wait');
+        renderCustomerQueue();
+        renderCauldronSlots();
+        renderBottomMaterialBar('night-bottom-bar', true);
+        if (state.timeLeft <= 0) finishNightPhase();
+        return;
+      }
+
+      mixSorted.forEach(id => { state.inventory[id] = Math.max(0, (state.inventory[id] || 0) - 1); });
+
+      const cTier = getCauldronTier();
+      const isGreat = Math.random() < cTier.rate;
+      let savedName = '';
+      if (isGreat && mixSorted.length > 0) {
+        const savedId = mixSorted[Math.floor(Math.random() * mixSorted.length)];
+        state.inventory[savedId] = (state.inventory[savedId] || 0) + 1;
+        savedName = MAT_MAP[savedId].name;
+      }
+
+      const reward = front.reward;
+      state.gold += reward;
+      state.nightGold += reward;
+      state.nightServed += 1;
+      state.totalServedAllDays += 1;
+      state.cauldronSlots = [];
+
+      const prevCount = gallerySave.serveCounts[front.id] || 0;
+      const newCount = prevCount + 1;
+      gallerySave.serveCounts[front.id] = newCount;
+      let unlocked2Shot = false;
+      if (newCount === 10 && !gallerySave.twoShots[front.id]) {
+        gallerySave.twoShots[front.id] = true;
+        unlocked2Shot = true;
+        state.newlyUnlockedTonight.push(front);
+      }
+      saveGalleryData(gallerySave);
+
+      if (unlocked2Shot) {
+        playTone('great');
+        triggerNightToast(`${front.name}と仲良し達成！`, 'bg-gradient-to-r from-pink-500 to-rose-500 text-white border-pink-200');
+      } else if (isGreat) {
+        playTone('great');
+        triggerNightToast(`大成功！+${reward}G（${savedName}を1個節約！）`, 'bg-gradient-to-r from-amber-500 to-pink-500 text-white border-yellow-200');
+      } else {
+        playTone('coin');
+        triggerNightToast(`処方箋完了！ +${reward}G`, 'bg-emerald-600 text-white border-emerald-200');
+      }
+
+      const servedMon = state.queue.shift();
+      spawnLeavingCustomer(servedMon, 'happy');
+      fillCustomerQueue();
+
+      setMelanActorPose('happy');
+      setTimeout(() => {
+        if (state.phase === 'night' && state.cauldronSlots.length === 0) setMelanActorPose('wait');
+      }, 450);
+
+      updateNightCounters();
+      renderCustomerQueue();
+      renderCauldronSlots();
+      renderBottomMaterialBar('night-bottom-bar', true);
+    }
+
+    function updateNightCounters() {
+      document.getElementById('night-served-text').textContent = `${state.nightServed}人`;
+      document.getElementById('night-gold-text').textContent = `${state.nightGold.toLocaleString()}G`;
+    }
+
+    function triggerNightToast(msg, badgeClasses) {
+      const box = document.getElementById('night-toast');
+      const badge = document.getElementById('night-toast-badge');
+      badge.textContent = msg;
+      badge.className = `px-6 py-3 rounded-2xl font-black text-xl shadow-2xl border-2 anim-toast ${badgeClasses}`;
+      box.classList.remove('hidden');
+      clearTimeout(box._tid);
+      box._tid = setTimeout(() => box.classList.add('hidden'), 1100);
+    }
+
+    function finishNightPhase() {
+      clearInterval(state.timerHandle);
+      state.timerHandle = null;
+      state.nightRunning = false;
+      state.cauldronSlots = [];
+      playTone('coin');
+
+      openNightSummaryModal();
+    }
+
+    function openNightSummaryModal() {
+      document.getElementById('night-end-title').textContent = `${state.day}日目・夜終了！`;
+      document.getElementById('end-served').textContent = `${state.nightServed}人`;
+      document.getElementById('end-earned').textContent = `+${state.nightGold.toLocaleString()}G`;
+      document.getElementById('end-gold').textContent = `${state.gold.toLocaleString()}G`;
+      document.getElementById('end-stock').textContent = `${getTotalStock()} / ${getMaxCap()}個`;
+
+      document.getElementById('modal-night-end').classList.remove('hidden');
+    }
+
+    function handleNightSummaryProceed() {
+      playTone('pop');
+      document.getElementById('modal-night-end').classList.add('hidden');
+      if (state.newlyUnlockedTonight.length > 0) {
+        showNext2ShotReward();
+      } else {
+        state.day += 1;
+        enterDayHub();
+      }
+    }
+
+    function showNext2ShotReward() {
+      const mon = state.newlyUnlockedTonight.shift();
+      if (!mon) {
+        state.day += 1;
+        enterDayHub();
+        return;
+      }
+      playTone('great');
+      document.getElementById('reward-2shot-title').textContent = `${mon.name}と仲良くなった！`;
+      const f = `still_2shot_${mon.id}.jpg`;
+      const imgBox = document.getElementById('reward-2shot-img-box');
+      if (assets.still[f]) {
+        imgBox.innerHTML = `<img src="${assets.still[f]}" class="w-full h-full object-cover"/>`;
+      } else {
+        imgBox.innerHTML = `<div class="p-6 text-center text-pink-200 font-black text-2xl">${mon.name} ツーショットスチル<br/><span class="text-sm text-slate-400">(${f})</span></div>`;
+      }
+      document.getElementById('modal-2shot-reward').classList.remove('hidden');
+    }
+
+    function close2ShotRewardAndAdvance() {
+      playTone('pop');
+      document.getElementById('modal-2shot-reward').classList.add('hidden');
+      if (state.newlyUnlockedTonight.length > 0) {
+        showNext2ShotReward();
+      } else {
+        state.day += 1;
+        enterDayHub();
+      }
+    }
+
+    function showFinalEndingResultModal(endType) {
+      const titles = {
+        best: '【ベストエンド】奇跡の星の万能薬',
+        normal: '【ノーマルエンド】解けた誤解と及第点',
+        bad: '【バッドエンド】追試とびしょ濡れ討伐隊',
+        superbad: '【超バッドエンド】未達成の夏休み'
+      };
+      const files = {
+        best: 'still_end_best.jpg',
+        normal: 'still_end_normal.jpg',
+        bad: 'still_end_bad.jpg',
+        superbad: 'still_end_superbad.jpg'
+      };
+
+      document.getElementById('ending-title').textContent = titles[endType];
+      document.getElementById('ending-gold').textContent = `${state.gold.toLocaleString()}G`;
+      document.getElementById('ending-served').textContent = `${state.totalServedAllDays}人`;
+      document.getElementById('ending-harpy').textContent = state.harpyStatus === 'cured' ? '救出成功' : '未達成';
+
+      const stillBox = document.getElementById('ending-still-box');
+      const f = files[endType];
+      if (assets.still[f]) {
+        stillBox.innerHTML = `<img src="${assets.still[f]}" class="w-full h-full object-cover"/>`;
+      } else {
+        stillBox.innerHTML = `<div class="p-4 text-center text-amber-200 font-black text-base">${f}</div>`;
+      }
+
+      document.getElementById('modal-ending').classList.remove('hidden');
+    }
+
+    // =========================================================
+    // 11. SUGOROKU EXPLORATION (STOCK DISPLAY + CLICKABLE GOAL)
+    // =========================================================
+    function openSugorokuExplore(origin = 'day') {
+      playTone('pop');
+      playBGM('explore');
+      state.expOrigin = origin;
+      state.expNodeIdx = 0;
+      state.expBag = {};
+      state.expBagGold = 0;
+      state.recentLootIds = {};
+      state.expEnded = false;
+      state.expGoalReached = false;
+      state.explTempStars = 0;
+      state.featherActive = false;
+      state.isSpinning = false;
+      state.rouletteAngle = 0;
+
+      switchScene('scene-explore');
+      document.getElementById('explore-map-layer').innerHTML = getBgHTML(origin === 'night' ? 'bg_forest_night.jpg' : 'bg_forest_day.jpg');
+
+      const overlay = document.getElementById('exp-center-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.add('pointer-events-none');
+      document.getElementById('exp-center-sub').classList.add('hidden');
+
+      const btnRetreat = document.getElementById('btn-retreat-home');
+      btnRetreat.disabled = false;
+      btnRetreat.textContent = '持ち帰る';
+
+      const goldPill = document.getElementById('exp-gold-pill');
+      if (state.exploreGoldUnlocked) {
+        goldPill.classList.remove('hidden');
+      } else {
+        goldPill.classList.add('hidden');
+      }
+
+      const gathered = rollNodeLoot(0);
+      const msg = gathered.names.length > 0
+        ? `${gathered.names.join('、')} を拾った！`
+        : '';
+      refreshExploreUI(msg);
+    }
+
+    function randRange(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function randomMatByLv(lv) {
+      const pool = MATERIALS.filter(m => m.lv === lv);
+      return pool[Math.floor(Math.random() * pool.length)].id;
+    }
+
+    function rollNodeLoot(nodeIdx) {
+      const names = [];
+      state.recentLootIds = {};
+      const addByLv = (lv, cnt) => {
+        for (let i = 0; i < cnt; i++) {
+          const id = randomMatByLv(lv);
+          state.expBag[id] = (state.expBag[id] || 0) + 1;
+          state.recentLootIds[id] = (state.recentLootIds[id] || 0) + 1;
+          names.push(MAT_MAP[id].name);
+        }
+      };
+
+      if (nodeIdx === 0) addByLv(1, randRange(0, 2));
+      else if (nodeIdx === 1) addByLv(1, randRange(2, 3));
+      else if (nodeIdx === 2) addByLv(2, randRange(1, 4));
+      else if (nodeIdx === 3) {
+        addByLv(2, randRange(1, 3));
+        addByLv(3, randRange(0, 2));
+        addByLv(4, randRange(0, 1));
+      } else if (nodeIdx === 4) {
+        addByLv(3, randRange(1, 4));
+        addByLv(4, randRange(1, 2));
+      } else if (nodeIdx === 5) {
+        addByLv(4, randRange(2, 3));
+      }
+
+      let gotGold = 0;
+      if (state.exploreGoldUnlocked && state.expBagGold < 100) {
+        const remain = 100 - state.expBagGold;
+        const drop = Math.min(remain, randRange(15, 35));
+        state.expBagGold += drop;
+        gotGold = drop;
+        names.push(`${drop}G`);
+      }
+
+      return { names, gotGold };
+    }
+
+    function getEffectiveStarSlices() {
+      if (state.expNodeIdx >= MAP_NODES.length - 1) return 6;
+      const nextNode = MAP_NODES[state.expNodeIdx + 1];
+      return Math.min(6, nextNode.stars + state.explTempStars);
+    }
+
+    function useCloverSupportItem() {
+      if (!state.hasCharm || state.isSpinning || state.expEnded || state.expNodeIdx >= MAP_NODES.length - 1) return;
+      playTone('great');
+      state.hasCharm = false;
+      state.explTempStars += 1;
+      refreshExploreUI('四つ葉お守りを使用！ドクロ1つが星に変化した！');
+    }
+
+    function useFeatherSupportItem() {
+      if (!state.hasFeather || state.featherActive || state.isSpinning || state.expEnded) return;
+      playTone('great');
+      state.hasFeather = false;
+      state.featherActive = true;
+      refreshExploreUI('安全帰還の羽根を使用！ドクロが出ても戦利品を守れます！');
+    }
+
+    function drawRouletteWheel(angleRad) {
+      const canvas = document.getElementById('roulette-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const r = cx - 4;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const starCount = getEffectiveStarSlices();
+      const sliceAngle = (Math.PI * 2) / 6;
+
+      for (let i = 0; i < 6; i++) {
+        const start = angleRad + i * sliceAngle - Math.PI / 2;
+        const end = start + sliceAngle;
+        const isStar = i < starCount;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, end);
+        ctx.closePath();
+
+        ctx.fillStyle = isStar ? '#f59e0b' : '#3b0764';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#fef3c7';
+        ctx.stroke();
+
+        const mid = start + sliceAngle / 2;
+        const iconR = r * 0.66;
+        const ix = cx + Math.cos(mid) * iconR;
+        const iy = cy + Math.sin(mid) * iconR;
+
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.rotate(mid + Math.PI / 2);
+        ctx.font = 'bold 28px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(isStar ? '⭐' : '💀', 0, 0);
+        ctx.restore();
+      }
+    }
+
+    function showExploreBanner(msg) {
+      const box = document.getElementById('exp-event-banner');
+      const badge = document.getElementById('exp-event-badge');
+      if (!msg) return;
+      badge.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(box._tid);
+      box._tid = setTimeout(() => box.classList.add('hidden'), 2400);
+    }
+
+    function refreshExploreUI(bannerMsg) {
+      const currNode = MAP_NODES[state.expNodeIdx];
+      if (bannerMsg) showExploreBanner(bannerMsg);
+
+      const pin = document.getElementById('explore-melan-pin');
+      pin.style.left = `${currNode.x}%`;
+      pin.style.top = `${currNode.y}%`;
+      pin.innerHTML = getMiniMelanHTML('walk');
+
+      const btnPush = document.getElementById('btn-roulette-push');
+      if (state.expEnded || state.expNodeIdx >= MAP_NODES.length - 1) {
+        btnPush.disabled = true;
+      } else {
+        btnPush.disabled = state.isSpinning;
+      }
+
+      // Update Top-Right Stock Display & Gold Pill
+      const bagTotal = Object.values(state.expBag).reduce((s, c) => s + c, 0);
+      const projectedTotal = Math.min(getMaxCap(), getTotalStock() + bagTotal);
+      document.getElementById('exp-stock-text').textContent = `${projectedTotal} / ${getMaxCap()}`;
+      document.getElementById('exp-bag-gold').textContent = state.expBagGold;
+
+      const itemsContainer = document.getElementById('exp-manual-items');
+      let itemButtonsHtml = '';
+      if (state.hasCharm && !state.expEnded && state.expNodeIdx < MAP_NODES.length - 1) {
+        itemButtonsHtml += `
+          <button onclick="useCloverSupportItem()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 border-2 border-emerald-200 text-white text-base font-black px-4 py-2 rounded-xl shadow-lg transition">
+            四つ葉を使う
+          </button>
+        `;
+      } else if (state.explTempStars > 0) {
+        itemButtonsHtml += `
+          <span class="bg-emerald-950/95 border border-emerald-400 text-emerald-200 text-sm font-black px-3.5 py-1.5 rounded-xl shadow">
+            四つ葉発動中
+          </span>
+        `;
+      }
+
+      if (state.hasFeather && !state.featherActive && !state.expEnded) {
+        itemButtonsHtml += `
+          <button onclick="useFeatherSupportItem()" class="bg-amber-500 hover:bg-amber-400 active:scale-95 border-2 border-amber-100 text-slate-950 text-base font-black px-4 py-2 rounded-xl shadow-lg transition">
+            羽根を使う
+          </button>
+        `;
+      } else if (state.featherActive) {
+        itemButtonsHtml += `
+          <span class="bg-amber-950/95 border border-amber-400 text-amber-200 text-sm font-black px-3.5 py-1.5 rounded-xl shadow">
+            羽根バリア展開中
+          </span>
+        `;
+      }
+      itemsContainer.innerHTML = itemButtonsHtml;
+
+      drawRouletteWheel(state.rouletteAngle);
+
+      document.getElementById('exp-live-bag-strip').innerHTML = MATERIALS.map(m => {
+        const newlyGot = state.recentLootIds[m.id] || 0;
+        const inBag = state.expBag[m.id] || 0;
+        const inShelf = state.inventory[m.id] || 0;
+        const disc = state.discovered[m.id] || inBag > 0;
+
+        if (!disc) {
+          return `
+            <div class="bg-[#111322]/90 border-2 border-slate-800 rounded-xl p-1 flex items-center justify-center opacity-55 h-[72px]">
+              <span class="text-xl font-black text-slate-500">？</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="relative bg-[#111322] border-2 ${inBag > 0 ? 'border-amber-400 bg-amber-950/40' : 'border-slate-700'} ${newlyGot > 0 ? 'anim-loot-pop ring-2 ring-emerald-400' : ''} rounded-xl px-1.5 py-1 flex items-center justify-center gap-1 h-[72px]">
+            ${inBag > 0 ? `<span class="absolute -top-2.5 -right-1.5 px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow-lg">+${inBag}</span>` : ''}
+            ${getMaterialGraphic(m.id, 38)}
+            <span class="text-xl font-black text-emerald-300 leading-none">×${inShelf}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function spinExpeditionRoulette() {
+      if (state.isSpinning || state.expEnded || state.expNodeIdx >= MAP_NODES.length - 1) return;
+
+      state.isSpinning = true;
+      document.getElementById('btn-roulette-push').disabled = true;
+      document.getElementById('btn-retreat-home').disabled = true;
+
+      const starCount = getEffectiveStarSlices();
+      const landedSlice = Math.floor(Math.random() * 6);
+      const isStar = landedSlice < starCount;
+
+      const sliceAngle = (Math.PI * 2) / 6;
+      const targetMod = ((Math.PI * 2) - (landedSlice + 0.5) * sliceAngle) % (Math.PI * 2);
+      const currentMod = ((state.rouletteAngle % (Math.PI * 2)) + (Math.PI * 2)) % (Math.PI * 2);
+      const deltaToTarget = (targetMod - currentMod + (Math.PI * 2)) % (Math.PI * 2);
+      const totalSpin = (Math.PI * 2) * 5 + deltaToTarget;
+
+      const startAngle = state.rouletteAngle;
+      const duration = 1600;
+      const startTime = performance.now();
+      let lastTickSlice = -1;
+
+      function animateWheel(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        state.rouletteAngle = startAngle + totalSpin * ease;
+        drawRouletteWheel(state.rouletteAngle);
+
+        const tickIdx = Math.floor(state.rouletteAngle / sliceAngle);
+        if (tickIdx !== lastTickSlice) { lastTickSlice = tickIdx; playTone('tick'); }
+
+        if (t < 1) {
+          requestAnimationFrame(animateWheel);
+        } else {
+          state.isSpinning = false;
+          handleRouletteOutcome(isStar);
+        }
+      }
+      requestAnimationFrame(animateWheel);
+    }
+
+    function handleRouletteOutcome(isStar) {
+      state.explTempStars = 0;
+
+      if (isStar) {
+        playTone('great');
+        const btnRetreat = document.getElementById('btn-retreat-home');
+        btnRetreat.disabled = false;
+        state.expNodeIdx += 1;
+        const found = rollNodeLoot(state.expNodeIdx);
+        const msg = found.names.length > 0 ? `${found.names.join('、')} をゲット！` : '';
+        refreshExploreUI(msg);
+
+        // Reached Node 6 (Cave): Show clickable "探索完了！" banner while keeping top-right button as "持ち帰る"
+        if (state.expNodeIdx >= MAP_NODES.length - 1) {
+          state.expEnded = true;
+          state.expGoalReached = true;
+          const overlay = document.getElementById('exp-center-overlay');
+          const card = document.getElementById('exp-center-card');
+          const title = document.getElementById('exp-center-title');
+          const sub = document.getElementById('exp-center-sub');
+
+          overlay.classList.remove('hidden');
+          overlay.classList.remove('pointer-events-none');
+          card.className = 'anim-center-pop bg-slate-950/95 hover:bg-slate-900 border-4 border-amber-400 rounded-3xl px-14 py-8 shadow-[0_0_55px_rgba(251,191,36,0.85)] text-center cursor-pointer transition active:scale-95';
+          title.className = 'text-5xl font-black tracking-widest text-amber-300';
+          title.textContent = '探索完了！';
+          sub.classList.remove('hidden');
+        }
+      } else {
+        state.recentLootIds = {};
+        if (state.featherActive) {
+          playTone('coin');
+          const btnRetreat = document.getElementById('btn-retreat-home');
+          btnRetreat.disabled = false;
+          state.featherActive = false;
+          state.expEnded = true;
+          refreshExploreUI('ドクロ！しかし安全帰還の羽根が戦利品を守った！');
+        } else {
+          playTone('skull');
+          state.expBag = {};
+          state.expBagGold = 0;
+          state.expEnded = true;
+          state.expGoalReached = false;
+          document.getElementById('btn-retreat-home').disabled = true;
+          refreshExploreUI('');
+
+          const overlay = document.getElementById('exp-center-overlay');
+          const card = document.getElementById('exp-center-card');
+          const title = document.getElementById('exp-center-title');
+          const sub = document.getElementById('exp-center-sub');
+
+          overlay.classList.remove('hidden');
+          overlay.classList.add('pointer-events-none');
+          sub.classList.add('hidden');
+          card.className = 'anim-center-pop bg-slate-950/95 border-4 border-rose-500 rounded-3xl px-14 py-8 shadow-[0_0_55px_rgba(244,63,94,0.85)] text-center';
+          title.className = 'text-5xl font-black tracking-widest text-rose-400';
+          title.textContent = '探索失敗';
+
+          setTimeout(() => {
+            overlay.classList.add('hidden');
+            retreatFromExpedition();
+          }, 1650);
+        }
+      }
+    }
+
+    function handleExploreCenterBannerClick() {
+      if (state.expGoalReached && !state.isSpinning) {
+        const overlay = document.getElementById('exp-center-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.add('pointer-events-none');
+        retreatFromExpedition();
+      }
+    }
+
+    function retreatFromExpedition() {
+      if (state.isSpinning) return;
+      playTone('pop');
+
+      let free = getMaxCap() - getTotalStock();
+      const sortedIds = Object.keys(state.expBag).sort((a, b) => MAT_MAP[b].lv - MAT_MAP[a].lv);
+      sortedIds.forEach(id => {
+        const cnt = state.expBag[id] || 0;
+        for (let i = 0; i < cnt; i++) {
+          if (free > 0) { addMaterial(id, 1); free--; }
+        }
+      });
+
+      if (state.expBagGold > 0) {
+        state.gold += state.expBagGold;
+      }
+
+      state.expBag = {};
+      state.expBagGold = 0;
+      state.recentLootIds = {};
+
+      if (state.expOrigin === 'night') {
+        state.day += 1;
+        enterDayHub();
+      } else {
+        if (state.day === 21 && state.harpyStatus === 'none') {
+          state.harpyStatus = 'injured';
+          state.exploreGoldUnlocked = true;
+          playStorySequence('day21_harpy_in', () => openNightDecisionScreen());
+          return;
+        }
+        openNightDecisionScreen();
+      }
+    }
+
+    // =========================================================
+    // 12. DISCARD MATERIALS MODAL
+    // =========================================================
+    function openDiscardModal() {
+      playTone('pop');
+      renderDiscardModal();
+      document.getElementById('modal-discard').classList.remove('hidden');
+    }
+
+    function closeDiscardModal() {
+      playTone('pop');
+      document.getElementById('modal-discard').classList.add('hidden');
+    }
+
+    function renderDiscardModal() {
+      document.getElementById('discard-stock-label').textContent = `${getTotalStock()} / ${getMaxCap()}`;
+      document.getElementById('discard-materials-grid').innerHTML = MATERIALS.map(m => {
+        const owned = state.inventory[m.id] || 0;
+        const disc = state.discovered[m.id] || owned > 0;
+
+        if (!disc) {
+          return `
+            <div class="bg-slate-950/80 border border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center opacity-50 h-[135px]">
+              <span class="text-2xl font-black text-slate-600">？</span>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="bg-slate-950/95 border-2 ${owned > 0 ? 'border-slate-700' : 'border-slate-800 opacity-50'} rounded-2xl p-3 flex flex-col items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              ${getMaterialGraphic(m.id, 38)}
+              <span class="text-xl font-black text-emerald-300">×${owned}</span>
+            </div>
+            <div class="text-xs font-extrabold text-slate-200 truncate w-full text-center">${m.name}</div>
+            <button onclick="discardOneMaterial('${m.id}')" ${owned <= 0 ? 'disabled' : ''}
+              class="w-full py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 disabled:bg-slate-800 disabled:text-slate-600 text-white font-black text-sm transition active:scale-95">
+              1個捨てる
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function discardOneMaterial(id) {
+      if ((state.inventory[id] || 0) <= 0) return;
+      playTone('pop');
+      state.inventory[id] -= 1;
+      renderDiscardModal();
+      refreshStatusPanels();
+      refreshHarpyQuestUI();
+      renderAllBottomBars();
+    }
+
+    // =========================================================
+    // 13. MODALS (RECIPE BOOK + GALLERY + STILL PREVIEW)
+    // =========================================================
+    function openRecipeModal() {
+      playTone('pop');
+      document.getElementById('recipe-book-grid').innerHTML = MONSTERS.map(mon => {
+        const seen = !!state.encounteredMonsters[mon.id];
+        const serveCnt = gallerySave.serveCounts[mon.id] || 0;
+        if (!seen) {
+          return `
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex items-center gap-3 opacity-65">
+              <div class="w-16 h-16 shrink-0 bg-slate-900 rounded-xl p-1.5 flex items-center justify-center brightness-0 invert opacity-25">
+                ${getMiniMonsterHTML(mon, 'wait')}
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="font-black text-base text-slate-400">No.${mon.num} ？？？</div>
+                <div class="text-xs text-slate-500 font-bold">まだ来店していないモンスターです</div>
+              </div>
+            </div>
+          `;
+        }
+
+        const counts = {};
+        mon.req.forEach(id => counts[id] = (counts[id] || 0) + 1);
+
+        const reqHtml = Object.entries(counts).map(([id, cnt]) => {
+          const m = MAT_MAP[id];
+          const disc = state.discovered[id];
+          return `
+            <span class="inline-flex items-center gap-1.5 bg-slate-800 border border-slate-600 px-2.5 py-1 rounded-lg text-sm text-slate-100 font-black">
+              ${disc ? getMaterialGraphic(id, 22) : '？'} ${disc ? m.name : '？'}×${cnt}
+            </span>
+          `;
+        }).join('');
+
+        return `
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-3 flex items-center gap-3">
+            <div class="w-16 h-16 shrink-0 bg-slate-900 rounded-xl p-1.5 flex items-center justify-center">
+              ${getMiniMonsterHTML(mon, 'wait')}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-black text-base text-white truncate">${mon.num}. ${mon.name}</span>
+                <span class="font-black text-xs text-pink-300 shrink-0">${serveCnt >= 10 ? '2ショット解放済' : `接客 ${serveCnt}/10`}</span>
+              </div>
+              <div class="text-xs font-extrabold text-indigo-300 mb-1.5 truncate">処方箋：${mon.rx}（+${mon.reward}G）</div>
+              <div class="flex flex-wrap gap-1.5">${reqHtml}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('modal-recipes').classList.remove('hidden');
+    }
+
+    function closeRecipeModal() {
+      document.getElementById('modal-recipes').classList.add('hidden');
+    }
+
+    function openGalleryModal() {
+      playTone('pop');
+
+      const endingItems = [
+        { key: 'best', title: 'ベストエンド', file: 'still_end_best.jpg' },
+        { key: 'normal', title: 'ノーマルエンド', file: 'still_end_normal.jpg' },
+        { key: 'bad', title: 'バッドエンド', file: 'still_end_bad.jpg' },
+        { key: 'superbad', title: '超バッドエンド', file: 'still_end_superbad.jpg' }
+      ];
+
+      document.getElementById('gallery-endings-grid').innerHTML = endingItems.map(item => {
+        const unlocked = !!gallerySave.endings[item.key];
+        if (!unlocked) {
+          return `
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center text-center aspect-video opacity-65">
+              <div class="text-base font-black text-slate-400">？？？</div>
+            </div>
+          `;
+        }
+        const imgHtml = assets.still[item.file]
+          ? `<img src="${assets.still[item.file]}" class="w-full h-full object-cover"/>`
+          : `<div class="text-xs font-black text-amber-200 p-2 text-center">${item.file}</div>`;
+        return `
+          <div onclick="openStillPreview('${item.file}', '${item.title}')" class="bg-slate-800 border-2 border-amber-400/80 rounded-2xl overflow-hidden cursor-pointer hover:scale-105 transition flex flex-col">
+            <div class="w-full aspect-video bg-slate-950 flex items-center justify-center overflow-hidden">${imgHtml}</div>
+            <div class="p-2 text-center text-sm font-black text-amber-200 bg-slate-950/95">${item.title}</div>
+          </div>
+        `;
+      }).join('');
+
+      const twoShotItems = [
+        ...MONSTERS.map(m => ({
+          id: m.id,
+          name: `めらん＆${m.name}`,
+          file: `still_2shot_${m.id}.jpg`,
+          reqLabel: `${gallerySave.serveCounts[m.id] || 0} / 10回接客`,
+          isSecret: false
+        })),
+        {
+          id: 'harpy',
+          name: 'めらん＆ハーピー',
+          file: 'still_2shot_harpy.jpg',
+          reqLabel: '',
+          isSecret: true
+        }
+      ];
+
+      document.getElementById('gallery-2shots-grid').innerHTML = twoShotItems.map(item => {
+        const unlocked = !!gallerySave.twoShots[item.id];
+        if (!unlocked) {
+          if (item.isSecret) {
+            return `
+              <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center text-center aspect-video opacity-65">
+                <div class="text-lg font-black tracking-widest text-slate-500">secret</div>
+              </div>
+            `;
+          }
+          return `
+            <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3 flex flex-col items-center justify-center text-center aspect-video opacity-65">
+              <div class="text-sm font-black text-slate-300">${item.name}</div>
+              <div class="text-xs text-slate-400 font-bold mt-1">${item.reqLabel}</div>
+            </div>
+          `;
+        }
+        const imgHtml = assets.still[item.file]
+          ? `<img src="${assets.still[item.file]}" class="w-full h-full object-cover"/>`
+          : `<div class="text-xs font-black text-pink-200 p-2 text-center">${item.file}</div>`;
+        return `
+          <div onclick="openStillPreview('${item.file}', '${item.name}')" class="bg-slate-800 border-2 border-pink-400/80 rounded-2xl overflow-hidden cursor-pointer hover:scale-105 transition flex flex-col">
+            <div class="w-full aspect-video bg-slate-950 flex items-center justify-center overflow-hidden">${imgHtml}</div>
+            <div class="p-2 text-center text-sm font-black text-pink-200 bg-slate-950/95">${item.name}</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-gallery').classList.remove('hidden');
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('modal-gallery').classList.add('hidden');
+    }
+
+    function openStillPreview(filename, caption) {
+      playTone('pop');
+      const box = document.getElementById('still-preview-img-box');
+      if (assets.still[filename]) {
+        box.innerHTML = `<img src="${assets.still[filename]}" class="w-full h-full object-contain"/>`;
+      } else {
+        box.innerHTML = `<div class="p-6 text-center text-amber-200 font-black text-lg">${filename}</div>`;
+      }
+      document.getElementById('still-preview-caption').textContent = caption;
+      document.getElementById('modal-still-preview').classList.remove('hidden');
+    }
+
+    function closeStillPreview() {
+      document.getElementById('modal-still-preview').classList.add('hidden');
+    }
+
+    // =========================================================
+    // 14. INITIALIZE ON WINDOW LOAD
+    // =========================================================
+    window.onload = function () {
+      fitGameViewport();
+      renderTitleAssets();
+      renderAllBackgrounds();
+      initAllAssets();
+      switchScene('scene-title');
+      playBGM('title');
+    };
+  </script>
+</body>
+</html>
